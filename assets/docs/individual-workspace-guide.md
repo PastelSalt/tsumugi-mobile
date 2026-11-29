@@ -1,30 +1,30 @@
 # Tsumugi individual workspace guide
 
 **Applies to:** the individual workspace (one person, no team features)
-**Status:** describes the demo. Everything runs on sample data on your phone. Nothing is saved or sent anywhere.
+**Status:** written from the demo, which runs on sample data on your phone and saves and sends nothing. Signed in, the same screens save your own work.
 
 > This guide is the single source for the in-app Help page. Edit this file and the Help page updates with it.
 
 ## 1. What the individual workspace is
 
-The individual workspace is for one person working alone: a freelancer, a student, or anyone planning their own work. There are no teammates, assignees, roles, invitations, or sharing settings. Every project, task, and file belongs to you.
+The individual workspace is for one person working alone: a freelancer, a student, or anyone planning their own work. There are no teammates, assignees, roles, invitations, or sharing settings. Every project, task, and note belongs to you.
 
-Tsumugi connects the *why* behind your work to the *what you made*. A project has an objective. The objective breaks into requirements (what must be true when you are done). Requirements are carried out by tasks, grouped under milestones. Tasks produce files and documents, and every edit leaves a recorded change. Because these records are linked, you can always answer "why does this exist?" and "what did it turn into?".
+Tsumugi connects the *why* behind your work to the *what you made*. A project has an objective. The objective breaks into requirements (what must be true when you are done). Requirements are carried out by tasks, grouped under milestones. Notes keep the writing that goes with them, and every meaningful edit leaves a recorded change. Because these records are linked, you can always answer "why does this exist?" and "what did it turn into?".
 
 ### 1.1 What you can do today
 
 - See what needs your attention today on **Home**.
 - Add a task in a few seconds with **Quick add**.
 - Plan and review work by day, week, or month in **Tasks** and its **Calendar** view.
-- Organise work into **Projects**, each with phases, milestones, tasks, requirements, files, and history.
-- Keep notes, documents, images, and links together in the **Library**.
+- Organise work into **Projects**, each with phases, milestones, tasks, requirements, notes, and history, with a **month** view of each.
+- Write in **Notes**, your own notepad: a note can stand alone or belong to a project.
 - Check progress, requirement coverage, and what is overdue in **Insights**.
 
 ### 1.2 What this demo does not do
 
 - It does not save anything. Items you add last until you close and reopen the app.
-- Buttons such as Edit, Mark done, and Add file open a **Preview only** dialog. They show where the action will live but do not change data.
-- It has no sign-in, sync, notifications, or file upload yet.
+- Buttons such as Edit project and Mark done on a milestone open a **Preview only** dialog. They show where the action will live but do not change data.
+- The demo has no sign-in, sync, or notifications. Tsumugi does not accept image or file uploads at all, by choice.
 
 ## 2. Getting around
 
@@ -35,7 +35,7 @@ The bottom bar has four destinations, with a round **+** Quick add button in the
 - **Home:** today at a glance.
 - **Projects:** everything you are working on.
 - **Tasks:** every task across projects, with Today, Upcoming, Calendar, and All views.
-- **Library:** notes, documents, and files from every project.
+- **Notes:** your notepad.
 - **Insights:** three numbers that show where things stand.
 
 Your account menu is the round button at the top right. It lists Insights because the bottom bar has room for only four destinations.
@@ -50,7 +50,7 @@ Your account menu is the round button at the top right. It lists Insights becaus
 Select the magnifying-glass button at the top of any tab.
 
 - With nothing typed, you see recent items and common commands.
-- Type to find a project, a file, or a page.
+- Type to find a project, a note, or a page.
 - Tap a result to open it. Use the back button to close the page.
 - Commands include Quick add a task and New project.
 
@@ -79,17 +79,17 @@ Select the round account button at the top right. The menu holds:
 - **Milestone:** a dated checkpoint inside a project. Milestones group tasks.
 - **Task:** one thing to do. A task has a status, an optional due date, a priority, and may have subtasks.
 - **Requirement:** something that must be true when the project is done, with acceptance criteria.
-- **File:** an uploaded file, an image, a link, or a written document.
-- **Change:** a recorded edit, such as a changed document or a new task.
+- **Note:** your own writing, with a title, text, tags, and optionally a project.
+- **Change:** a recorded edit, such as a new task or a requirement marked met.
 
 ### 3.2 How records connect
 
-- A requirement links to the tasks that carry it out and the files that prove it.
-- A task can link to a milestone, to requirements, to files, and to changes.
-- A file or document can link to requirements and tasks.
+- A requirement links to the tasks that carry it out.
+- A task can link to a milestone, to requirements, and to changes, and can **wait on** other tasks of its project.
+- A note can belong to one project.
 - A change points at the record it changed.
 
-Open any record and look at the **Why it exists** and **What it becomes** block. The first lists what is above the record (its project, milestone, and requirements). The second lists what follows from it (files, changes, tasks). Each item is a link.
+Open any record and look at the **Why it exists** and **What it becomes** block. The first lists what is above the record (its project, milestone, and requirements). The second lists what follows from it (tasks and changes). Each item is a link.
 
 ### 3.3 Statuses
 
@@ -99,10 +99,9 @@ Tsumugi keeps the vocabulary small.
 - **Project status:** Planning, Active, On hold, Done. Archived projects are hidden until you ask for them.
 - **Milestone state:** Upcoming, Doing, Overdue, Done. This is worked out from dates and tasks, not set by hand.
 - **Requirement:** Open or Met. A requirement can also be **Verified**.
-- **Document:** Draft or Final.
 - **Project health:** On track, or At risk when the project has an overdue task.
 
-Some labels are flags that sit next to a status: **Blocked**, **High priority**, **Verified**, **Reviewed**, and **Final file**. Colour is never the only signal: every status also has an icon and a word.
+Some labels are flags that sit next to a status: **Blocked**, **High priority**, **Verified**, and **Reviewed**. Colour is never the only signal: every status also has an icon and a word.
 
 ### 3.4 Dates
 
@@ -120,13 +119,13 @@ Home answers: what needs me today, and what is coming?
 
 ### 4.1 First run
 
-When the workspace is empty, Home shows a short checklist of three optional steps: create a project, add a task, and open the Library. Tick each off or ignore it. To see this state in the demo, turn on developer tools in Account, then choose "Empty" as the preview state in the account menu.
+When the workspace is empty, Home shows a short checklist of three optional steps: create a project, add a task, and write a note. Tick each off or ignore it. To see this state in the demo, turn on developer tools in Account, then choose "Empty" as the preview state in the account menu.
 
 ## 5. Quick add
 
 Quick add creates a task in one line.
 
-1. Tap the round **+** button in the middle of the bottom bar. Press and hold it to choose **New task**, **New project**, or **New note** (notes are a preview).
+1. Tap the round **+** button in the middle of the bottom bar. Press and hold it to choose **New task**, **New project**, or **New note**.
 2. Type the task.
 3. Check the chips under the field: **project**, **due date**, and **priority**. Tap a chip to change it. A chip you tap wins over what you typed.
 4. Tap **Add task**, or press the keyboard’s done key. A confirmation line appears and the field clears. The project stays selected for the next task.
@@ -177,7 +176,9 @@ Use the **List / Board** switch to change layout. Board shows three columns: To 
 
 ### 6.6 The task panel
 
-Tap a task to open its details. They slide up from the bottom and can be pulled up to fill the screen. The panel shows the status, flags, notes, due date, milestone, subtasks, and the **Why it exists / What it becomes** block. Its buttons work for this session: **Mark done** (or **Reopen**), **Edit task** (title and notes), **Change status**, and **Mark blocked**. Tap a subtask to tick it. Swipe the sheet down, or use the back button, to dismiss it.
+Tap a task to open its details. They slide up from the bottom and can be pulled up to fill the screen. The panel shows the status, flags, notes, link, dates, milestone, what the task waits on, subtasks, updates, and the **Why it exists / What it becomes** block. Its buttons work: **Mark done** (or **Reopen**), **Edit task** (title and notes), **Change status**, and **Mark blocked**. Tap a subtask to tick it. Swipe the sheet down, or use the back button, to dismiss it.
+
+You can also add a **start date** (never after the due date), choose tasks it **waits on** (a choice that would make a loop is not offered; it informs and never blocks), save one web **link**, and add short dated **updates**. Tapping a web address copies it, because the app opens no browser.
 
 ### 6.7 Swipe, press and hold, and Undo
 
@@ -244,45 +245,43 @@ Open a project from its card. The header shows the name, a short description, th
 ### 9.1 Overview
 
 - **Phases:** a row showing where the project is, such as Concept, Outline, Chapter one, Review, Release.
-- **Three figures:** tasks done, requirements complete, and files.
+- **Progress:** tasks done, with requirements complete and the number of notes.
 - **Next milestone**, **About** (objective, dates, tags), and **Recent changes**.
+
+If unfinished tasks are due after the project's end date, the top of the page says how many.
 
 ### 9.2 Work
 
-Tasks grouped by milestone. Each group shows the milestone state, due date, and task progress. Tasks with no milestone sit in a **No milestone** group. Switch between **Groups** and **Timeline** at the top. Select a task or a milestone for its panel.
+Switch between **Groups**, **Timeline**, and **Month** at the top. Groups lists tasks under their milestones, with those in no milestone in a **No milestone** group. Month is the project's calendar: it opens on the next deadline, marks the day the project ends, and lists **Next up**, the next five. The bar chart with dragging is on the website.
 
 ### 9.3 Specs
 
-Requirements. Each row shows its ID, title, how many acceptance criteria are met, and how much work and how many files are linked. A row can show **No work yet** when no task is linked.
+Requirements. Each row shows its ID, title, how many acceptance criteria are met, and how many tasks are linked. A row shows **No work yet** when no task is linked.
 
-Open a requirement to read its description and acceptance criteria. A requirement is only complete when it is **Met**, **Verified**, has at least one linked task, and has a **Final file**. The gaps are listed in its panel so you know what is missing.
+Open a requirement to read its description and acceptance criteria. A requirement is complete when it is **Met** and **Verified**.
 
-### 9.4 Files
+### 9.4 Notes
 
-The project's files as tiles. Select one to see its details, tags, links, and a preview area. Types that cannot be previewed in the app say so plainly. Uploads in progress show their percentage.
+The notes that belong to this project. **New note** starts one already tied to it.
 
 ### 9.5 History
 
-A feed of changes, newest first, grouped by day. Select a change to see what was affected and what it was linked to. For a changed document, **Open comparison** shows the removed and added lines. Removed lines are crossed out and marked with a minus, and added lines are marked with a plus, so the change is clear without relying on colour.
+A feed of changes to projects, milestones, tasks, and requirements, newest first, grouped by day. Select a change to see what was affected and what it was linked to.
 
-## 10. Library
+## 10. Notes
 
-The Library gathers every note, document, image, data file, and link from all projects.
+Your notepad. A note is text only and private to you.
 
-- **Grid / List** switch layouts.
-- **Search** matches file names and tags.
-- **Filter** by type, project, and **Final files only**.
-- Select a file to see its panel. For files, the panel has **Download** and **Mark as final file** (preview only).
+- **New note** starts an empty one. Pinned notes come first, then the most recently edited.
+- **Search** looks in titles, text, and tags; signed in, it looks in titles, the first lines, and tags. **Filter** by project (or **No project**) and by tag.
+- The text **saves by itself** shortly after you stop typing and when you leave the note. In the demo it is kept only until you close the app.
+- If the same note was changed somewhere else, you choose **Keep mine** or **Use theirs**.
+- **Write** shows the text; **Preview** shows it formatted. Tapping a link copies its address.
+- Use the buttons under the title to move it into a project or out of every project, and to edit its tags.
+- The **pin** keeps a note at the top. The **bin** deletes it, with **Undo**.
+- A note in an archived project can be read but not changed.
 
-### 10.1 The document reader
-
-Select a document (a written note or brief) to read it on its own page.
-
-- **Outline:** a list of sections on the left. Select one to jump to it.
-- **Preview / Source:** Preview shows formatted text. Source shows the raw Markdown.
-- **Status:** Draft or Final, with a version number.
-- **Why it exists / What it becomes:** the requirements and tasks the document links to.
-- **Back to Library** returns you to the grid.
+Signed in, an account holds up to 500 notes, 50,000 characters each and 2 MB of text altogether. Everything you write across projects, milestones, tasks, requirements, and notes can total 10 MB, with up to 100 projects, 2,000 tasks, and 10,000 links between requirements and tasks. Reaching a limit never deletes anything: shortening, finishing, and deleting always work.
 
 ## 11. Insights
 
@@ -311,7 +310,7 @@ Developer tools are for reviewing the designed screens. Most people never need t
 
 - Turn them on from the account menu or from Account.
 - **Preview state:** Normal, Loading, Empty / first run, or Error. This shows how any page looks in each state.
-- **Reset session data:** removes the tasks and projects you added this session and undoes your changes to the sample tasks (in Account, under Developer).
+- **Reset session data:** removes the tasks, projects, and notes you added this session and undoes your changes to the sample ones (in Account, under Developer).
 
 ## 13. Everyday workflows
 
@@ -340,26 +339,25 @@ Developer tools are for reviewing the designed screens. Most people never need t
 ### 13.4 Trace a requirement
 
 1. Open the project, then **Specs**, then the requirement.
-2. In **What it becomes**, follow the linked tasks and files.
-3. If you see **No task yet** or **No final file yet**, that is the gap to close.
+2. In **What it becomes**, follow the linked tasks.
+3. If you see **No task yet**, that is the gap to close.
 4. When the criteria are met, mark the requirement **Met**, then **Verified**.
 
 ### 13.5 Review what changed
 
 1. Open the project, then **History**.
 2. Select a change to see its links.
-3. For a document change, choose **Open comparison**.
-4. Mark it **Reviewed** when you are happy.
+3. Mark it **Reviewed** when you are happy.
 
 ### 13.6 Finish a project
 
 1. Check **Insights** for the project: progress at 100%, coverage complete, nothing overdue.
-2. Mark a final file for each requirement.
+2. Mark each requirement **Met**, then **Verified**.
 3. Set the project status to **Done**. Archive it when you no longer need it on the list.
 
 ## 14. On a phone or tablet
 
-- The bottom bar has Home, Projects, Tasks, and Library, with a round **+** in the middle for Quick add.
+- The bottom bar has Home, Projects, Tasks, and Notes, with a round **+** in the middle for Quick add.
 - The account button is at the top right. It includes Insights, Help, and the legal links.
 - Detail panels slide up from the bottom. Filters open as a bottom sheet.
 - The Tasks tab shows a badge with the number of overdue tasks.
@@ -398,7 +396,7 @@ Use a day word in Quick add (`tomorrow`, `fri`). Tasks added from the inline fie
 
 ### Where did Milestones, Requirements, Assets, Revisions, Documentation, Reports, and Settings go?
 
-They were folded into the five destinations. Milestones are on Projects (Timeline) and each project's Work tab. Requirements are under Specs. Assets and documentation are in the Library. Revisions are under History. Reports became Insights, and Settings became Account.
+They were folded into the five destinations. Milestones are on Projects (Timeline) and each project's Work tab. Requirements are under Specs. Documents became Notes; uploaded files are no longer kept. Revisions are under History. Reports became Insights, and Settings became Account.
 
 ### Can I share a link to what I am looking at?
 
@@ -408,9 +406,9 @@ Inside the app, yes: the view, filters, selected record, and calendar month are 
 
 - **Acceptance criteria:** the checks that show a requirement is met.
 - **Coverage:** how many requirements are complete.
-- **Final file:** the file you mark as the finished proof for a requirement.
 - **Lens:** the Why it exists / What it becomes block on a record.
 - **Milestone:** a dated checkpoint that groups tasks.
+- **Note:** your own writing, with or without a project.
 - **Phase:** a stage of the project, such as Concept or Review.
 - **Requirement:** something that must be true when the project is done.
 - **Session only:** added in this visit and not saved.
@@ -420,8 +418,7 @@ Inside the app, yes: the view, filters, selected record, and calendar month are 
 
 These are not in the individual workspace yet.
 
-- Saving, sign-in, and sync.
-- Real file upload and download.
+- The bar chart on the phone, and use without a connection.
 - Notifications and reminders.
-- Recurring tasks and drag-to-reschedule on the calendar.
+- Dragging on the calendar.
 - A team workspace with people, roles, and sharing. It will be a separate workspace type so the individual workspace stays simple.

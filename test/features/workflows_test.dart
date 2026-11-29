@@ -130,7 +130,7 @@ void main() {
     },
   );
 
-  testWidgets('13.4 Trace a requirement: requirement, task, file', (
+  testWidgets('13.4 Trace a requirement: requirement, task, change', (
     tester,
   ) async {
     final router = await _app(tester);
@@ -151,28 +151,25 @@ void main() {
 
     await _tap(
       tester,
-      find.widgetWithText(InkWell, 'opening-scene-notes.md').first,
+      find
+          .widgetWithText(
+            InkWell,
+            'Added a progress update to “Review opening scene notes”',
+          )
+          .last,
     );
-    expect(find.text('Mark as final file'), findsOneWidget);
+    expect(find.text('Mark not reviewed'), findsOneWidget);
   });
 
-  testWidgets('13.5 Review what changed: history, a change, the comparison', (
+  testWidgets('13.5 Review what changed: history, then a change', (
     tester,
   ) async {
     final router = await _app(tester);
     router.go('/projects/project-garden?view=history');
     await tester.pumpAndSettle();
-    await _tap(
-      tester,
-      find.text('Updated scope and goals in the Opening brief'),
-    );
-    expect(find.text('Open comparison'), findsOneWidget);
-    await _tap(tester, find.text('Open comparison'));
-    expect(find.text('Back to history'), findsOneWidget);
-    expect(
-      find.text('- Establish tone and setting in the first page'),
-      findsOneWidget,
-    );
+    await _tap(tester, find.text('Rewrote what the opening scene must do'));
+    expect(find.text('Mark reviewed'), findsOneWidget);
+    expect(find.text('Why it exists'), findsOneWidget);
   });
 
   testWidgets(

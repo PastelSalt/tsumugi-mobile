@@ -235,16 +235,9 @@ class _RecordsGalleryState extends ConsumerState<_RecordsGallery> {
           gap(),
           RequirementRow(requirement: d.requirementById('REQ-001')!),
           gap(),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: FileTile(file: d.fileById('a-cover')!)),
-              const SizedBox(width: AppTokens.space2),
-              Expanded(child: FileTile(file: d.fileById('a-upload')!)),
-            ],
-          ),
+          NoteRow(note: d.noteById('n-brief')!),
           gap(),
-          FileRow(file: d.fileById('d-brief')!),
+          NoteRow(note: d.noteById('n-ideas')!),
           gap(),
           ChangeEntry(change: d.changeById('r1')!),
           ChangeEntry(change: d.changeById('r2')!, last: true),
@@ -259,7 +252,7 @@ class _RecordsGalleryState extends ConsumerState<_RecordsGallery> {
               RelationChip(type: 'Milestone', id: 'm1'),
             ],
             becomes: [
-              RelationChip(type: 'File', id: 'a-notes'),
+              RelationChip(type: 'Note', id: 'n-brief'),
               RelationChip(type: 'Change', id: 'r3'),
             ],
           ),

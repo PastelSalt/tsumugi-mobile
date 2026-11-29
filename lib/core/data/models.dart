@@ -119,6 +119,17 @@ class Subtask {
       Subtask(j['text'] as String, j['done'] as bool);
 }
 
+/// A short dated note on a task's progress.
+class TaskUpdate {
+  const TaskUpdate(this.id, this.body, this.at);
+  final String id;
+  final String body;
+  final String at;
+
+  factory TaskUpdate.fromJson(Map<String, dynamic> j) =>
+      TaskUpdate(j['id'] as String, j['body'] as String, j['at'] as String);
+}
+
 class Task {
   const Task({
     required this.id,
@@ -128,11 +139,14 @@ class Task {
     this.notes = '',
     this.status = 'To do',
     this.priority = 'normal',
+    this.start,
     this.due,
     this.blocked = false,
     this.subtasks = const [],
+    this.prerequisiteIds = const [],
+    this.updates = const [],
+    this.link = '',
     this.requirementIds = const [],
-    this.fileIds = const [],
     this.changeIds = const [],
     this.session = false,
   });
@@ -148,27 +162,43 @@ class Task {
 
   /// "normal" or "high".
   final String priority;
+
+  /// Optional, never after [due].
+  final String? start;
   final String? due;
   final bool blocked;
   final List<Subtask> subtasks;
+
+  /// Tasks of the same project to finish first. They inform and never block.
+  final List<String> prerequisiteIds;
+
+  /// Newest first.
+  final List<TaskUpdate> updates;
+
+  /// A web address, or empty.
+  final String link;
   final List<String> requirementIds;
-  final List<String> fileIds;
   final List<String> changeIds;
   final bool session;
 
-  /// A copy with some fields changed. [due] and [milestoneId] can be cleared with [clearDue] and
-  /// [clearMilestone] (passing null alone means "keep").
+  /// A copy with some fields changed. [start], [due] and [milestoneId] can be cleared with
+  /// [clearStart], [clearDue] and [clearMilestone] (passing null alone means "keep").
   Task copyWith({
     String? title,
     String? notes,
     String? status,
     String? priority,
+    String? start,
+    bool clearStart = false,
     String? due,
     bool clearDue = false,
     String? milestoneId,
     bool clearMilestone = false,
     bool? blocked,
     List<Subtask>? subtasks,
+    List<String>? prerequisiteIds,
+    List<TaskUpdate>? updates,
+    String? link,
   }) => Task(
     id: id,
     projectId: projectId,
@@ -177,11 +207,14 @@ class Task {
     notes: notes ?? this.notes,
     status: status ?? this.status,
     priority: priority ?? this.priority,
+    start: clearStart ? null : (start ?? this.start),
     due: clearDue ? null : (due ?? this.due),
     blocked: blocked ?? this.blocked,
     subtasks: subtasks ?? this.subtasks,
+    prerequisiteIds: prerequisiteIds ?? this.prerequisiteIds,
+    updates: updates ?? this.updates,
+    link: link ?? this.link,
     requirementIds: requirementIds,
-    fileIds: fileIds,
     changeIds: changeIds,
     session: session,
   );
@@ -194,14 +227,20 @@ class Task {
     notes: j['notes'] as String? ?? '',
     status: j['status'] as String,
     priority: j['priority'] as String,
+    start: j['start'] as String?,
     due: j['due'] as String?,
     blocked: j['blocked'] as bool? ?? false,
     subtasks: [
       for (final s in (j['subtasks'] as List? ?? const []))
         Subtask.fromJson(s as Map<String, dynamic>),
     ],
+    prerequisiteIds: _strings(j['prerequisiteIds']),
+    updates: [
+      for (final u in (j['updates'] as List? ?? const []))
+        TaskUpdate.fromJson(u as Map<String, dynamic>),
+    ],
+    link: j['link'] as String? ?? '',
     requirementIds: _strings(j['requirementIds']),
-    fileIds: _strings(j['fileIds']),
     changeIds: _strings(j['changeIds']),
   );
 }
@@ -267,85 +306,107 @@ class Requirement {
   );
 }
 
-/// Assets and documents merged (the website's "File"). Markdown documents carry a [body].
-class WorkFile {
-  const WorkFile({
+/// The first words of a note without Markdown marks, for lists.
+String excerptOf(String body, [int length = 160]) {
+  final plain = (body.length > 600 ? body.substring(0, 600) : body)
+      .replaceAll(
+        RegExp(r'^\s{0,3}(#{1,6}|>|[-*+]|\d+\.)\s+', multiLine: true),
+        '',
+      )
+      .replaceAllMapped(RegExp(r'\[([^\]]*)\]\([^)]*\)'), (m) => m[1]!)
+      .replaceAll(RegExp(r'[*_`]'), '')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  return plain.length > length ? '${plain.substring(0, length - 1)}…' : plain;
+}
+
+/// A personal note (the website's "Notes"). Text only; it may belong to a project or stand alone.
+class Note {
+  const Note({
     required this.id,
-    required this.projectId,
-    required this.name,
-    required this.kind,
-    required this.ext,
-    required this.bytes,
-    required this.tags,
-    required this.updatedAt,
-    required this.description,
-    this.requirementIds = const [],
-    this.taskIds = const [],
-    this.milestoneId,
-    this.isFinal = false,
-    this.progress,
-    this.host,
-    this.status,
-    this.version,
+    required this.title,
+    this.projectId,
     this.body,
+    this.excerpt = '',
+    this.tags = const [],
+    this.pinned = false,
+    this.revision = 1,
+    required this.updatedAt,
+    required this.editedAt,
+    this.session = false,
   });
 
   final String id;
-  final String projectId;
-  final String name;
 
-  /// document, image, media, data or link.
-  final String kind;
-  final String ext;
-  final int bytes;
-  final List<String> tags;
-  final String updatedAt;
-  final String description;
-  final List<String> requirementIds;
-  final List<String> taskIds;
-  final String? milestoneId;
-  final bool isFinal;
+  /// Null for a note outside any project.
+  final String? projectId;
+  final String title;
 
-  /// Upload progress in percent for a file still being added (sample only).
-  final int? progress;
-  final String? host;
-
-  /// "Draft" or "Final" (documents only).
-  final String? status;
-  final int? version;
+  /// Null when signed in until the note is opened: the server's snapshot sends only an excerpt.
   final String? body;
+  final String excerpt;
+  final List<String> tags;
+  final bool pinned;
 
-  factory WorkFile.fromJson(Map<String, dynamic> j) => WorkFile(
-    id: j['id'] as String,
-    projectId: j['projectId'] as String,
-    name: j['name'] as String,
-    kind: j['kind'] as String,
-    ext: j['ext'] as String,
-    bytes: j['bytes'] as int,
-    tags: _strings(j['tags']),
-    updatedAt: j['updatedAt'] as String,
-    description: j['description'] as String,
-    requirementIds: _strings(j['requirementIds']),
-    taskIds: _strings(j['taskIds']),
-    milestoneId: j['milestoneId'] as String?,
-    isFinal: j['isFinal'] as bool? ?? false,
-    progress: j['progress'] as int?,
-    host: j['host'] as String?,
-    status: j['status'] as String?,
-    version: j['version'] as int?,
-    body: j['body'] as String?,
+  /// Rises with each change of title or text, so a save from old text can be refused.
+  final int revision;
+  final String updatedAt;
+  final String editedAt;
+  final bool session;
+
+  /// The first words, worked out here when the text is at hand.
+  String get preview => body == null ? excerpt : excerptOf(body!);
+
+  Note copyWith({
+    String? title,
+    String? body,
+    String? projectId,
+    bool clearProject = false,
+    List<String>? tags,
+    bool? pinned,
+    int? revision,
+    String? updatedAt,
+    String? editedAt,
+  }) => Note(
+    id: id,
+    projectId: clearProject ? null : (projectId ?? this.projectId),
+    title: title ?? this.title,
+    body: body ?? this.body,
+    excerpt: body == null ? excerpt : excerptOf(body),
+    tags: tags ?? this.tags,
+    pinned: pinned ?? this.pinned,
+    revision: revision ?? this.revision,
+    updatedAt: updatedAt ?? this.updatedAt,
+    editedAt: editedAt ?? this.editedAt,
+    session: session,
   );
-}
 
-class DiffLine {
-  const DiffLine(this.mark, this.text);
+  /// The list entry for this note: everything but its text, as the server's snapshot sends it.
+  Note withoutBody() => Note(
+    id: id,
+    projectId: projectId,
+    title: title,
+    excerpt: preview,
+    tags: tags,
+    pinned: pinned,
+    revision: revision,
+    updatedAt: updatedAt,
+    editedAt: editedAt,
+    session: session,
+  );
 
-  /// "=" unchanged, "+" added, "-" removed.
-  final String mark;
-  final String text;
-
-  factory DiffLine.fromJson(Map<String, dynamic> j) =>
-      DiffLine(j['mark'] as String, j['text'] as String);
+  factory Note.fromJson(Map<String, dynamic> j) => Note(
+    id: j['id'] as String,
+    projectId: j['projectId'] as String?,
+    title: j['title'] as String,
+    body: j['body'] as String?,
+    excerpt: j['excerpt'] as String? ?? '',
+    tags: _strings(j['tags']),
+    pinned: j['pinned'] as bool? ?? false,
+    revision: j['revision'] as int? ?? 1,
+    updatedAt: j['updatedAt'] as String,
+    editedAt: j['editedAt'] as String? ?? '${j['updatedAt']}T00:00:00',
+  );
 }
 
 class Change {
@@ -359,9 +420,6 @@ class Change {
     required this.reviewed,
     this.requirementIds = const [],
     this.taskIds = const [],
-    this.fromVersion,
-    this.toVersion,
-    this.diff,
   });
 
   final String id;
@@ -369,15 +427,12 @@ class Change {
   final String at;
   final String summary;
 
-  /// File, Task, Requirement or Milestone.
+  /// Project, Task, Requirement or Milestone.
   final String recordType;
   final String recordId;
   final bool reviewed;
   final List<String> requirementIds;
   final List<String> taskIds;
-  final int? fromVersion;
-  final int? toVersion;
-  final List<DiffLine>? diff;
 
   factory Change.fromJson(Map<String, dynamic> j) => Change(
     id: j['id'] as String,
@@ -389,14 +444,6 @@ class Change {
     reviewed: j['reviewed'] as bool,
     requirementIds: _strings(j['requirementIds']),
     taskIds: _strings(j['taskIds']),
-    fromVersion: j['fromVersion'] as int?,
-    toVersion: j['toVersion'] as int?,
-    diff: j['diff'] == null
-        ? null
-        : [
-            for (final d in j['diff'] as List)
-              DiffLine.fromJson(d as Map<String, dynamic>),
-          ],
   );
 }
 
@@ -437,7 +484,7 @@ class WorkspaceData {
     required this.milestones,
     required this.tasks,
     required this.requirements,
-    required this.files,
+    required this.notes,
     required this.changes,
   });
 
@@ -445,7 +492,7 @@ class WorkspaceData {
   final List<Milestone> milestones;
   final List<Task> tasks;
   final List<Requirement> requirements;
-  final List<WorkFile> files;
+  final List<Note> notes;
   final List<Change> changes;
 }
 
@@ -472,7 +519,7 @@ class Fixtures {
         milestones: list('milestones', Milestone.fromJson),
         tasks: list('tasks', Task.fromJson),
         requirements: list('requirements', Requirement.fromJson),
-        files: list('files', WorkFile.fromJson),
+        notes: list('notes', Note.fromJson),
         changes: list('changes', Change.fromJson),
       ),
       templates: list('templates', ProjectTemplate.fromJson),

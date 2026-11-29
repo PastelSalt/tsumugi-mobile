@@ -57,12 +57,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     super.dispose();
   }
 
-  static const _types = ['All', 'Tasks', 'Projects', 'Files', 'Actions'];
+  static const _types = ['All', 'Tasks', 'Projects', 'Notes', 'Actions'];
 
   bool _typeMatches(String group) => switch (_type) {
     'Tasks' => group == 'Tasks',
     'Projects' => group == 'Projects',
-    'Files' => group == 'Library',
+    'Notes' => group == 'Notes',
     'Actions' => group == 'Actions' || group == 'Go to',
     _ => true,
   };
@@ -89,7 +89,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       _Item('g-/home', 'Go to', 'Home', () => tab('/home')),
       _Item('g-/projects', 'Go to', 'Projects', () => tab('/projects')),
       _Item('g-/tasks', 'Go to', 'Tasks', () => tab('/tasks')),
-      _Item('g-/library', 'Go to', 'Library', () => tab('/library')),
+      _Item('g-/notes', 'Go to', 'Notes', () => tab('/notes')),
       _Item('g-/insights', 'Go to', 'Insights', () => page('/insights')),
       _Item('g-account', 'Go to', 'Account', () => page('/account')),
       _Item(
@@ -108,15 +108,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           task.title,
           () => tab('/tasks?select=${task.id}'),
         ),
-      for (final f in data.files)
-        _Item(
-          f.id,
-          'Library',
-          f.name,
-          () => f.body != null
-              ? page('/library/doc/${f.id}')
-              : tab('/library?select=${f.id}'),
-        ),
+      for (final n in data.notes)
+        _Item(n.id, 'Notes', n.title, () => tab('/notes/${n.id}')),
     ];
     final q = _query.trim().toLowerCase();
     if (q.isEmpty && _type != 'All') {

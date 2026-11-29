@@ -54,8 +54,8 @@ void main() {
       ('projects', '/projects'),
       ('project_overview', '/projects/project-garden'),
       ('project_history', '/projects/project-garden?view=history'),
-      ('library', '/library'),
-      ('reader', '/library/doc/d-brief'),
+      ('notes', '/notes'),
+      ('note', '/notes/n-brief'),
       ('insights', '/insights'),
       ('account', '/account'),
       ('login', '/login'),
@@ -69,7 +69,7 @@ void main() {
       ('dark_home', '/home'),
       ('dark_tasks', '/tasks'),
       ('dark_project', '/projects/project-garden'),
-      ('dark_library', '/library'),
+      ('dark_notes', '/notes'),
     ]) {
       testWidgets(name, (tester) => _shot(tester, route, name, dark: true));
     }

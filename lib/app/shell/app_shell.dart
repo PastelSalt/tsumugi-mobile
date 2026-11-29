@@ -25,7 +25,7 @@ const _destinations = [
   _Destination('Home', LucideIcons.house),
   _Destination('Projects', LucideIcons.folderKanban),
   _Destination('Tasks', LucideIcons.listChecks),
-  _Destination('Library', LucideIcons.library),
+  _Destination('Notes', LucideIcons.notebookPen),
 ];
 
 /// Tab indexes whose screen draws its own collapsing app bar (LargeTitleScaffold). Grows as more

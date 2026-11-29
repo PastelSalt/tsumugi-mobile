@@ -135,6 +135,7 @@ class _TaskTileState extends ConsumerState<TaskTile>
     final project = showProject ? data.projectById(task.projectId) : null;
     final open = onTap ?? () => openTaskDetails(context, task);
     final subDone = task.subtasks.where((s) => s.done).length;
+    final waiting = shownDone ? 0 : data.waitingOn(task).length;
 
     // Two lines per tile (docs/PLAN-UX.md, hierarchy): the title, then one quiet line. Colour is kept
     // for the things that need attention: overdue and blocked.
@@ -165,6 +166,25 @@ class _TaskTileState extends ConsumerState<TaskTile>
           child: ExcludeSemantics(
             child: _Meta('$subDone/${task.subtasks.length}'),
           ),
+        ),
+      if (waiting > 0)
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(LucideIcons.hourglass, size: 13, color: t.onSurfaceMuted),
+            const SizedBox(width: 3),
+            Flexible(
+              child: Text(
+                'Waiting on $waiting',
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: AppTokens.textMeta,
+                  color: t.onSurfaceMuted,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
         ),
       if (task.blocked)
         Row(

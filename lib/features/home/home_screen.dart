@@ -373,7 +373,7 @@ class _FirstRunState extends State<FirstRun> {
       'Start from a template so the first steps are filled in.',
     ),
     ('Add a task', 'Tap the + button anywhere. One line is enough.'),
-    ('Open the Library', 'Keep notes and files next to the work.'),
+    ('Write a note', 'Keep ideas and plans, on their own or with a project.'),
   ];
 
   @override
@@ -382,7 +382,7 @@ class _FirstRunState extends State<FirstRun> {
     final actions = <VoidCallback>[
       () => showNewProjectSheet(context),
       () => showQuickAddSheet(context),
-      () => context.go('/library'),
+      () => context.go('/notes'),
     ];
     return Column(
       children: [

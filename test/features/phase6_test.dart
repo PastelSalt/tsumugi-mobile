@@ -80,84 +80,6 @@ void main() {
     });
   });
 
-  group('Library', () {
-    testWidgets('grid, type filter and list layout come from the URL', (
-      tester,
-    ) async {
-      final (router, _) = await _app(tester);
-      router.go('/library');
-      await tester.pumpAndSettle();
-      expect(find.text('Add file'), findsOneWidget);
-      expect(find.text('opening-scene-notes.md'), findsOneWidget);
-
-      router.go('/library?kind=link');
-      await tester.pumpAndSettle();
-      expect(find.text('tsumugi-api repository'), findsOneWidget);
-      expect(find.text('opening-scene-notes.md'), findsNothing);
-
-      router.go('/library?mode=list&final=1');
-      await tester.pumpAndSettle();
-      expect(find.text('style-guide.pdf'), findsOneWidget);
-      expect(find.text('cover-art-v2.png'), findsNothing);
-    });
-
-    testWidgets('a plain file opens its detail sheet', (tester) async {
-      final (router, _) = await _app(tester);
-      router.go('/library?select=a-cover');
-      await tester.pumpAndSettle();
-      expect(find.text('Mark as final file'), findsOneWidget);
-    });
-
-    testWidgets('tapping a Markdown document opens the reader', (tester) async {
-      final (router, _) = await _app(tester);
-      router.go('/library');
-      await tester.pumpAndSettle();
-      await _scrollTo(tester, find.text('Opening brief'));
-      await tester.ensureVisible(find.text('Opening brief'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Opening brief'));
-      await tester.pumpAndSettle();
-      expect(find.text('Back to Library'), findsOneWidget);
-      expect(find.text('Preview'), findsOneWidget);
-    });
-
-    testWidgets('the reader shows the document, a Source mode and its links', (
-      tester,
-    ) async {
-      final (router, _) = await _app(tester);
-      router.go('/library/doc/d-brief');
-      await tester.pumpAndSettle();
-      expect(find.text('Opening brief'), findsWidgets);
-      expect(find.textContaining('v4'), findsWidgets);
-      expect(find.text('Outline'), findsOneWidget);
-
-      await tester.tap(find.text('Source'));
-      await tester.pumpAndSettle();
-      expect(
-        find.textContaining('# Opening brief', findRichText: true),
-        findsOneWidget,
-      );
-      expect(find.text('Outline'), findsNothing);
-
-      await tester.tap(find.text('Preview'));
-      await tester.pumpAndSettle();
-      await _scrollTo(tester, find.text('Why it exists'));
-      expect(find.text('What it becomes'), findsOneWidget);
-    });
-
-    testWidgets('an unknown or non-document id shows the not-found state', (
-      tester,
-    ) async {
-      final (router, _) = await _app(tester);
-      router.go('/library/doc/nope');
-      await tester.pumpAndSettle();
-      expect(find.text('Document not found'), findsOneWidget);
-      router.go('/library/doc/a-cover');
-      await tester.pumpAndSettle();
-      expect(find.text('Document not found'), findsOneWidget);
-    });
-  });
-
   group('Insights', () {
     testWidgets('shows progress, coverage and overdue from the sample data', (
       tester,
@@ -167,7 +89,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('20%'), findsOneWidget); // 3 of 15 tasks done
       expect(find.text('2/9'), findsOneWidget);
-      expect(find.text('7 requirements with gaps'), findsOneWidget);
+      expect(
+        find.text('2 requirements with gaps'),
+        findsOneWidget,
+      ); // no task yet
       expect(find.text('3'), findsWidgets); // overdue
       expect(find.text('Overdue items'), findsOneWidget);
     });

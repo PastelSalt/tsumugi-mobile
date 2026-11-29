@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 
 import '../../core/theme/tokens.dart';
+import 'linked_text.dart';
 
-/// Renders Markdown with the Tsumugi look. Raw HTML is not rendered (as in the website's small
-/// parser) and links are shown but not followed: the app has no network access.
+/// Renders Markdown with the Tsumugi look. Raw HTML and remote pictures are not rendered, and the
+/// app opens no browser: tapping a link copies its address.
 class MarkdownView extends StatelessWidget {
   const MarkdownView(this.data, {super.key});
 
@@ -22,6 +24,14 @@ class MarkdownView extends StatelessWidget {
     return MarkdownBody(
       data: data,
       selectable: false,
+      onTapLink: (text, href, title) {
+        if (href == null) return;
+        Clipboard.setData(ClipboardData(text: href));
+        showLinkCopied(context);
+      },
+      // Notes are text only: a picture address is shown as words, never fetched.
+      imageBuilder: (uri, title, alt) =>
+          Text(alt?.isNotEmpty == true ? alt! : uri.toString(), style: body),
       styleSheet: MarkdownStyleSheet(
         p: body,
         a: body.copyWith(color: t.pink, decoration: TextDecoration.underline),

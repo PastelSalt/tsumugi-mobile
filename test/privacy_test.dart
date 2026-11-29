@@ -12,10 +12,11 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-Iterable<File> _dartFiles(String dir) => Directory(dir)
-    .listSync(recursive: true)
-    .whereType<File>()
-    .where((f) => f.path.endsWith('.dart'));
+Iterable<File> _dartFiles(String dir) =>
+    Directory(dir)
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.dart'));
 
 bool _inNet(File f) => f.path.replaceAll('\\', '/').contains('lib/core/net/');
 
@@ -39,40 +40,56 @@ void main() {
     expect(offenders, isEmpty, reason: offenders.join('\n'));
   });
 
-  test('no tracking, analytics, crash reporting or general storage dependencies', () {
-    final pubspec = File('pubspec.yaml').readAsStringSync();
-    final dependencies = pubspec.split('dev_dependencies:').first;
-    for (final name in [
-      'http:',
-      'shared_preferences:',
-      'sqflite:',
-      'hive:',
-      'isar:',
-      'firebase_',
-      'url_launcher:',
-      'path_provider:',
-      'sentry',
-      'google_analytics',
-      'crashlytics',
-      'mixpanel',
-      'amplitude',
-    ]) {
-      expect(dependencies.contains(name), isFalse, reason: name);
-    }
-  });
+  test(
+    'no tracking, analytics, crash reporting or general storage dependencies',
+    () {
+      final pubspec = File('pubspec.yaml').readAsStringSync();
+      final dependencies = pubspec.split('dev_dependencies:').first;
+      for (final name in [
+        'http:',
+        'shared_preferences:',
+        'sqflite:',
+        'hive:',
+        'isar:',
+        'firebase_',
+        'url_launcher:',
+        'path_provider:',
+        'sentry',
+        'google_analytics',
+        'crashlytics',
+        'mixpanel',
+        'amplitude',
+      ]) {
+        expect(dependencies.contains(name), isFalse, reason: name);
+      }
+    },
+  );
 
-  test('the release manifest asks for INTERNET only, and never allows plain http', () {
-    final manifest = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
-    final permissions = RegExp(r'<uses-permission[^>]*android:name="([^"]+)"')
-        .allMatches(manifest)
-        .map((m) => m.group(1))
-        .toList();
-    expect(permissions, ['android.permission.INTERNET']);
-    expect(manifest.contains('usesCleartextTraffic'), isFalse, reason: 'release builds must use https');
-    expect(manifest.contains('android:label="Tsumugi"'), isTrue);
-    final debug = File('android/app/src/debug/AndroidManifest.xml').readAsStringSync();
-    expect(debug.contains('usesCleartextTraffic'), isTrue, reason: 'debug builds reach the local server over http');
-  });
+  test(
+    'the release manifest asks for INTERNET only, and never allows plain http',
+    () {
+      final manifest = File('android/app/src/main/AndroidManifest.xml')
+          .readAsStringSync();
+      final permissions = RegExp(r'<uses-permission[^>]*android:name="([^"]+)"')
+          .allMatches(manifest)
+          .map((m) => m.group(1))
+          .toList();
+      expect(permissions, ['android.permission.INTERNET']);
+      expect(
+        manifest.contains('usesCleartextTraffic'),
+        isFalse,
+        reason: 'release builds must use https',
+      );
+      expect(manifest.contains('android:label="Tsumugi"'), isTrue);
+      final debug = File('android/app/src/debug/AndroidManifest.xml')
+          .readAsStringSync();
+      expect(
+        debug.contains('usesCleartextTraffic'),
+        isTrue,
+        reason: 'debug builds reach the local server over http',
+      );
+    },
+  );
 
   test('the sample-data store keeps session additions in memory and reads only the bundled data', () {
     final store = File('lib/core/data/workspace_store.dart').readAsStringSync();

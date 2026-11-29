@@ -44,7 +44,7 @@ void main() {
       'every main tab shows the same logo bar, and Tasks adds its title below it',
       (tester) async {
         final router = await _app(tester);
-        for (final route in ['/tasks', '/home', '/projects', '/library']) {
+        for (final route in ['/tasks', '/home', '/projects', '/notes']) {
           router.go(route);
           await tester.pumpAndSettle();
           expect(find.text('tsumugi'), findsOneWidget, reason: route);
@@ -279,7 +279,10 @@ void main() {
           .readAsStringSync();
       expect(manifest, contains('android:enableOnBackInvokedCallback="true"'));
       expect(
-        RegExp(r'uses-permission[^>]*android:name="([^"]+)"').allMatches(manifest).map((m) => m.group(1)).toList(),
+        RegExp(r'uses-permission[^>]*android:name="([^"]+)"')
+            .allMatches(manifest)
+            .map((m) => m.group(1))
+            .toList(),
         ['android.permission.INTERNET'],
       );
     });

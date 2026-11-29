@@ -6,15 +6,15 @@ This began as a **frontend-only demo**, a mobile port of the website demo (now `
 
 ## Status
 
-**The original eight phases and the mobile-native UI plan (M1 to M8) are done. It has been run on a real phone (Galaxy A05s, Android 15); what remains is listed in `CONTEXT.md`.** Every screen exists with a phone layout, a tablet layout, a light and a dark theme, and reduced-motion support, and runs on the sample data: Welcome and demo sign-in, Home, Tasks, Quick add, Projects and project pages, Library with the document reader, Insights, Account (settings), Help, Search and the draft legal pages. Many actions are real inside the session (complete, reschedule, edit, delete with Undo) and reset on restart. 271 automated tests pass (2 more run only against a live server), including accessibility guidelines in both themes, 20 golden screenshots, a layout sweep of every screen and a 500-task list test. Long-press the launcher icon for Add task, Today and Search.
+**The original eight phases and the mobile-native UI plan (M1 to M8) are done. It has been run on a real phone (Galaxy A05s, Android 15); what remains is listed in `CONTEXT.md`.** Every screen exists with a phone layout, a tablet layout, a light and a dark theme, and reduced-motion support, and runs on the sample data: Welcome and demo sign-in, Home, Tasks, Quick add, Projects and project pages, Notes with its editor, Insights, Account (settings), Help, Search and the draft legal pages. Many actions are real inside the session (complete, reschedule, edit, delete with Undo) and reset on restart. 271 automated tests pass (2 more run only against a live server), including accessibility guidelines in both themes, 20 golden screenshots, a layout sweep of every screen and a 500-task list test. Long-press the launcher icon for Add task, Today and Search.
 
 ## Signed-in mode (2026-11-16)
 
 Owner decision: the demo stays offline and permanent; **signed-in use may use the network** (see `CONTEXT.md`). Welcome has three paths: *Continue as demo user* (bundled sample data, no network), *Log in* (`/sign-in`) and *Create account* (`/sign-up`). The API contract is in the website repo's [`docs/PLAN-D-01.md`](../tsumugi-webapp/docs/PLAN-D-01.md).
 
-What works against the server: sign-in and sign-up, resuming a saved session at launch, loading the whole workspace (one snapshot), the account's time zone and "today", tasks (complete, reopen, status, reschedule, block, priority, edit, subtasks, delete, Quick add) with the existing 20-step Undo (also undone on the server), New project from a template, sign-out, and plain-words messages for failed saves. Requirements show their server key (`REQ-001`).
+What works against the server: sign-in and sign-up, resuming a saved session at launch, loading the whole workspace (one snapshot), the account's time zone and "today", tasks (complete, reopen, status, start and due dates, block, priority, edit, subtasks, prerequisites, progress updates, link, delete, Quick add) with the existing 20-step Undo (also undone on the server), notes (write, autosave, conflict choice, move, pin, tags, delete), New project from a template, sign-out, and plain-words messages for failed saves. Requirements show their server key (`REQ-001`).
 
-Still preview-only when signed in (next steps): editing a project, milestone and requirement writes, adding files and notes, the reader's Edit, History "reviewed", account preferences syncing to the server, password change, pull-to-refresh, an offline outbox.
+Still preview-only when signed in (next steps): editing a project, milestone and requirement writes, History "reviewed", account preferences syncing to the server, password change, pull-to-refresh, an offline outbox.
 
 Run it against a local server:
 
@@ -26,6 +26,15 @@ flutter test test/integration --dart-define=TSUMUGI_API=http://127.0.0.1:3001/ap
 ```
 
 Debug builds allow plain http to the local server (`android/app/src/debug/AndroidManifest.xml`); release builds do not and must use https. Release builds ask for the `INTERNET` permission and nothing else.
+
+## Notes and planning (2026-11-29)
+
+The server stopped accepting uploads, and the app followed (website repo `docs/PLAN-E-01.md`; API in `docs/PLAN-D-01.md` section 23):
+
+- **Notes** replace the Library: a list with search and filters, an editor that saves as you type, Preview, pin, tags, moving between projects, delete with Undo, and a project's Notes tab.
+- **Tasks** have a start date, "Waiting on" prerequisites, progress updates, and a link. A project's Work tab offers a month view with **Next up** and warns when tasks end after the project's end date.
+- **Not built:** a bar chart; opening links (tapping one copies it, because the app opens no browser); signed-in note search over the full text (titles, first lines, and tags only). The old reader's outline, reading progress, text size, and source line numbers are gone with it.
+- **Not checked:** a phone or emulator, TalkBack, and a release build with these screens.
 
 ## Requirements
 

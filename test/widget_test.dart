@@ -25,7 +25,7 @@ void main() {
     await _boot(tester);
     expect(find.text('tsumugi'), findsOneWidget);
     expect(find.text('Home'), findsWidgets);
-    for (final label in ['Projects', 'Tasks', 'Library']) {
+    for (final label in ['Projects', 'Tasks', 'Notes']) {
       expect(find.text(label), findsWidgets);
     }
     expect(find.bySemanticsLabel('Quick add'), findsOneWidget);
@@ -37,8 +37,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Upcoming'), findsOneWidget);
 
-    await tester.tap(find.text('Library').last);
+    await tester.tap(find.text('Notes').last);
     await tester.pumpAndSettle();
-    expect(find.text('Add file'), findsOneWidget);
+    expect(find.text('New note'), findsOneWidget);
   });
 }

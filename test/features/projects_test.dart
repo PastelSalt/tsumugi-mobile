@@ -129,7 +129,7 @@ void main() {
         expect(find.text('Next milestone'), findsOneWidget);
         expect(find.text('Recent changes'), findsOneWidget);
         expect(
-          find.text('Updated scope and goals in the Opening brief'),
+          find.text('Rewrote what the opening scene must do'),
           findsOneWidget,
         );
       },
@@ -155,62 +155,43 @@ void main() {
       },
     );
 
-    testWidgets('Specs, Files and History open record sheets by URL', (
-      tester,
-    ) async {
-      final router = await _app(tester);
-      router.go('/projects/project-garden?view=specs&select=REQ-001');
-      await tester.pumpAndSettle();
-      expect(find.text('Acceptance criteria'), findsOneWidget);
-      await tester.tapAt(const Offset(40, 80));
-      await tester.pumpAndSettle();
-      await tester.pump(
-        const Duration(milliseconds: 100),
-      ); // the selection is cleared just after the sheet closes
-      await tester.pumpAndSettle();
-      expect(router.state.uri.queryParameters.containsKey('select'), isFalse);
-
-      router.go('/projects/project-garden?view=files&select=a-cover');
-      await tester.pumpAndSettle();
-      expect(find.text('Mark as final file'), findsOneWidget);
-      await tester.tapAt(const Offset(40, 80));
-      await tester.pumpAndSettle();
-      await tester.pump(
-        const Duration(milliseconds: 100),
-      ); // the selection is cleared just after the sheet closes
-      await tester.pumpAndSettle();
-
-      router.go('/projects/project-garden?view=history&select=r1');
-      await tester.pumpAndSettle();
-      expect(find.text('Open comparison'), findsOneWidget);
-    });
-
     testWidgets(
-      'History groups by day and the comparison shows added and removed lines',
+      'Specs and History open record sheets by URL; Notes lists the project’s notes',
       (tester) async {
         final router = await _app(tester);
-        router.go('/projects/project-garden?view=history');
+        router.go('/projects/project-garden?view=specs&select=REQ-001');
         await tester.pumpAndSettle();
-        expect(find.text('Today'), findsWidgets);
-        expect(find.text('Yesterday'), findsOneWidget);
+        expect(find.text('Acceptance criteria'), findsOneWidget);
+        await tester.tapAt(const Offset(40, 80));
+        await tester.pumpAndSettle();
+        await tester.pump(
+          const Duration(milliseconds: 100),
+        ); // the selection is cleared just after the sheet closes
+        await tester.pumpAndSettle();
+        expect(router.state.uri.queryParameters.containsKey('select'), isFalse);
 
-        router.go('/projects/project-garden?view=history&mode=compare&rev=r1');
+        router.go('/projects/project-garden?view=notes');
         await tester.pumpAndSettle();
-        expect(find.text('Back to history'), findsOneWidget);
-        // The diff lines are markdown bullets, so the line text itself starts with '- '.
+        expect(find.text('Opening brief'), findsOneWidget);
+        expect(find.text('Style guide'), findsOneWidget);
         expect(
-          find.text('- Establish tone in the first scene'),
-          findsOneWidget,
-        ); // removed
-        expect(
-          find.text('- Establish tone and setting in the first page'),
-          findsOneWidget,
-        ); // added
-        await tester.tap(find.text('Back to history'));
+          find.text('Ideas for later'),
+          findsNothing,
+        ); // belongs to no project
+
+        router.go('/projects/project-garden?view=history&select=r1');
         await tester.pumpAndSettle();
-        expect(router.state.uri.queryParameters.containsKey('mode'), isFalse);
+        expect(find.text('Mark reviewed'), findsOneWidget);
       },
     );
+
+    testWidgets('History groups the changes by day', (tester) async {
+      final router = await _app(tester);
+      router.go('/projects/project-garden?view=history');
+      await tester.pumpAndSettle();
+      expect(find.text('Today'), findsWidgets);
+      expect(find.text('Yesterday'), findsOneWidget);
+    });
 
     testWidgets('unknown project shows the not-found state with a way back', (
       tester,

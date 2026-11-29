@@ -10,10 +10,10 @@ import '../../core/data/models.dart';
 import '../../core/data/selectors.dart';
 import '../../core/data/status.dart';
 import '../../core/data/workspace_store.dart';
+import '../../core/settings/preferences.dart';
 import '../../core/theme/tokens.dart';
 import '../../shared/widgets/badges.dart';
 import '../../app/shell/shell_actions.dart';
-import '../../shared/widgets/diff_view.dart';
 import '../../shared/widgets/large_title_scaffold.dart';
 import '../../shared/widgets/layout.dart';
 import '../../shared/widgets/phase_stepper.dart';
@@ -23,10 +23,11 @@ import '../../shared/widgets/records.dart';
 import '../../shared/widgets/task_tile.dart';
 import '../../shared/widgets/states.dart';
 import '../../shared/widgets/timeline.dart';
+import '../tasks/calendar_view.dart';
 
-/// Project page: Overview, Work, Specs, Files and History (website `ProjectPage`, PLAN-A-04C to 04I).
-/// Query: `view` (overview|work|specs|files|history), `select` (a record id), `mode`
-/// (work: groups|timeline, history: feed|compare), `rev` (change id for the comparison).
+/// Project page: Overview, Work, Specs, Notes and History (website `ProjectPage`, PLAN-A-04C to 04I).
+/// Query: `view` (overview|work|specs|notes|history), `select` (a record id), `mode`
+/// (work: groups|timeline|month), `month` and `day` (the month view).
 class ProjectScreen extends ConsumerStatefulWidget {
   const ProjectScreen({
     super.key,
@@ -52,7 +53,6 @@ class _ProjectScreenState extends ConsumerState<ProjectScreen>
     if (d.taskById(id) != null) return 'Task';
     if (d.milestoneById(id) != null) return 'Milestone';
     if (d.requirementById(id) != null) return 'Requirement';
-    if (d.fileById(id) != null) return 'File';
     if (d.changeById(id) != null) return 'Change';
     return 'Unknown';
   }
@@ -97,13 +97,15 @@ class _ProjectScreenState extends ConsumerState<ProjectScreen>
       );
     }
 
-    final view = widget.params['view'] ?? 'overview';
+    final asked = widget.params['view'] ?? 'overview';
+    final view = asked == 'files' ? 'notes' : asked; // older links
+    final late = project.archived ? const <Task>[] : data.pastEnd(project);
     final counts = data.projectCounts(project.id);
     final tabs = [
       const TabItem('overview', 'Overview'),
       TabItem('work', 'Work', count: counts.tasks),
       TabItem('specs', 'Specs', count: counts.requirements),
-      TabItem('files', 'Files', count: counts.files),
+      TabItem('notes', 'Notes', count: counts.notes),
       TabItem('history', 'History', count: counts.changes),
     ];
     return LargeTitleScaffold(
@@ -125,7 +127,8 @@ class _ProjectScreenState extends ConsumerState<ProjectScreen>
           'view': v == 'overview' ? null : v,
           'select': null,
           'mode': null,
-          'rev': null,
+          'month': null,
+          'day': null,
         }),
       ),
       slivers: [
@@ -180,6 +183,19 @@ class _ProjectScreenState extends ConsumerState<ProjectScreen>
                       ),
                     ),
                   ),
+                if (late.isNotEmpty)
+                  Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(top: AppTokens.space3),
+                    padding: const EdgeInsets.all(AppTokens.space3),
+                    decoration: BoxDecoration(
+                      color: context.tokens.butterSoft,
+                      borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+                    ),
+                    child: Text(
+                      '${late.length == 1 ? '1 task is' : '${late.length} tasks are'} due after the project ends on ${formatDate(project.end)}.',
+                    ),
+                  ),
                 const SizedBox(height: AppTokens.space4),
                 StateGate(
                   empty: const EmptyState(
@@ -198,11 +214,7 @@ class _ProjectScreenState extends ConsumerState<ProjectScreen>
                       data: data,
                       onSelect: select,
                     ),
-                    'files' => _Files(
-                      project: project,
-                      data: data,
-                      onSelect: select,
-                    ),
+                    'notes' => _Notes(project: project, data: data),
                     'history' => _History(
                       project: project,
                       data: data,
@@ -256,7 +268,7 @@ class _Overview extends StatelessWidget {
         ),
         const SizedBox(height: AppTokens.space2),
         Text(
-          'Requirements ${cov.complete}/${cov.total} · ${counts.files} files',
+          'Requirements ${cov.complete}/${cov.total} · ${plural(counts.notes, 'note')}',
           style: text.bodyMedium?.copyWith(color: t.onSurfaceMuted),
         ),
         const SizedBox(height: AppTokens.space5),
@@ -385,15 +397,29 @@ class _Work extends StatelessWidget {
         SegmentedToggle(
           label: 'Layout',
           value: mode,
-          onChanged: (v) =>
-              context.setQueryParams({'mode': v == 'groups' ? null : v}),
-          options: const [('groups', 'Groups'), ('timeline', 'Timeline')],
+          onChanged: (v) => context.setQueryParams({
+            'mode': v == 'groups' ? null : v,
+            'month': null,
+            'day': null,
+          }),
+          options: const [
+            ('groups', 'Groups'),
+            ('timeline', 'Timeline'),
+            ('month', 'Month'),
+          ],
         ),
         const SizedBox(height: AppTokens.space4),
         if (milestones.isEmpty && loose.isEmpty)
           const EmptyState(
             title: 'No work yet',
             body: 'Tap + to add a task to this project.',
+          )
+        else if (mode == 'month')
+          _Month(
+            project: project,
+            data: data,
+            params: params,
+            onSelect: onSelect,
           )
         else if (mode == 'timeline')
           TimelineList(
@@ -474,68 +500,117 @@ class _Specs extends StatelessWidget {
   }
 }
 
-class _Files extends StatelessWidget {
-  const _Files({
+/// The project's month, opening on its next deadline, with the next five underneath.
+class _Month extends ConsumerWidget {
+  const _Month({
     required this.project,
     required this.data,
+    required this.params,
     required this.onSelect,
   });
 
   final Project project;
   final WorkspaceData data;
+  final Map<String, String> params;
   final ValueChanged<String> onSelect;
 
   @override
-  Widget build(BuildContext context) {
-    final list = data.filesIn(project.id);
-    if (list.isEmpty) {
-      return const EmptyState(
-        title: 'No files yet',
-        body: 'Notes, drafts, and references for this project appear here.',
-        action: PreviewAction(label: 'Add file', primary: true),
-      );
-    }
-    return FileGrid(files: list, onSelect: onSelect);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final next = data.nextDeadlines(project.id);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CalendarView(
+          data: data,
+          month: params['month'],
+          day: params['day'],
+          matches: (t) => t.projectId == project.id,
+          project: project.id,
+          onMonth: (m) => context.setQueryParams({'month': m, 'day': null}),
+          onDay: (d) => context.setQueryParams({'day': d}),
+          onSelectTask: onSelect,
+          sundayStart: ref.watch(preferencesProvider).weekStartsSunday,
+          defaultDay: next.isEmpty ? demoToday : next.first.due,
+          endDate: project.end,
+          showProject: false,
+          onToday: () => context.setQueryParams({
+            'month': demoToday.substring(0, 7),
+            'day': demoToday,
+          }),
+        ),
+        const SizedBox(height: AppTokens.space4),
+        Section(
+          title: 'Next up',
+          child: next.isEmpty
+              ? Text(
+                  'Nothing ahead has a date.',
+                  style: TextStyle(color: context.tokens.muted),
+                )
+              : Column(
+                  spacing: AppTokens.space2,
+                  children: [
+                    for (final item in next)
+                      RowCard(
+                        onTap: () => onSelect(item.id),
+                        child: Row(
+                          children: [
+                            Icon(
+                              item.isTask
+                                  ? LucideIcons.listChecks
+                                  : LucideIcons.flag,
+                              size: 16,
+                              semanticLabel: item.isTask ? 'Task' : 'Milestone',
+                            ),
+                            const SizedBox(width: AppTokens.space2),
+                            Expanded(child: Text(item.title)),
+                            Flexible(child: DueLabel(due: item.due)),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+        ),
+      ],
+    );
   }
 }
 
-/// Two-column grid of file tiles (project Files and Library grid layout).
-class FileGrid extends StatelessWidget {
-  const FileGrid({
-    super.key,
-    required this.files,
-    required this.onSelect,
-    this.selectedId,
-  });
+class _Notes extends ConsumerWidget {
+  const _Notes({required this.project, required this.data});
 
-  final List<WorkFile> files;
-  final ValueChanged<String> onSelect;
-  final String? selectedId;
+  final Project project;
+  final WorkspaceData data;
 
   @override
-  Widget build(BuildContext context) {
-    final left = <WorkFile>[];
-    final right = <WorkFile>[];
-    for (var i = 0; i < files.length; i++) {
-      (i.isEven ? left : right).add(files[i]);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final list = data.notesFor(project.id);
+    final add = project.archived
+        ? null
+        : FilledButton.icon(
+            onPressed: () async {
+              final router = GoRouter.of(context);
+              final id = await ref
+                  .read(sessionProvider.notifier)
+                  .createNote(projectId: project.id);
+              if (id != null) router.go('/notes/$id');
+            },
+            icon: const Icon(LucideIcons.plus, size: 18),
+            label: const Text('New note'),
+          );
+    if (list.isEmpty) {
+      return EmptyState(
+        title: 'No notes yet',
+        body: 'Plans, ideas, and anything else about this project.',
+        action: add,
+      );
     }
-    Widget column(List<WorkFile> items) => Expanded(
-      child: Column(
-        spacing: AppTokens.space2,
-        children: [
-          for (final f in items)
-            FileTile(
-              file: f,
-              selected: selectedId == f.id,
-              onTap: () => onSelect(f.id),
-            ),
-        ],
-      ),
-    );
-    return Row(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppTokens.space2,
-      children: [column(left), column(right)],
+      children: [
+        ?add,
+        for (final n in list) NoteRow(note: n, showProject: false),
+      ],
     );
   }
 }
@@ -555,24 +630,6 @@ class _History extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rev = params['rev'];
-    final compare = params['mode'] == 'compare' && rev != null
-        ? data.changeById(rev)
-        : null;
-    if (compare?.diff != null) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          TextButton.icon(
-            onPressed: () =>
-                context.setQueryParams({'mode': null, 'rev': null}),
-            icon: const Icon(LucideIcons.chevronLeft, size: 16),
-            label: const Text('Back to history'),
-          ),
-          DiffView(change: compare!),
-        ],
-      );
-    }
     final list = stableSorted(
       data.changesIn(project.id),
       (a, b) => b.at.compareTo(a.at),
@@ -580,7 +637,7 @@ class _History extends StatelessWidget {
     if (list.isEmpty) {
       return const EmptyState(
         title: 'No history yet',
-        body: 'Changes to records and documents are listed here as you make them.',
+        body: 'Changes to tasks, milestones, and requirements are listed here as you make them.',
       );
     }
     final groups = <(String, List<Change>)>[];

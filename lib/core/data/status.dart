@@ -10,15 +10,7 @@ class StatusStyle {
   final IconData icon;
 }
 
-enum StatusDomain {
-  project,
-  work,
-  derived,
-  requirement,
-  document,
-  health,
-  change,
-}
+enum StatusDomain { project, work, derived, requirement, health, change }
 
 const Map<StatusDomain, Map<String, StatusStyle>> statusStyles = {
   StatusDomain.project: {
@@ -43,10 +35,6 @@ const Map<StatusDomain, Map<String, StatusStyle>> statusStyles = {
     'Open': StatusStyle(StatusTone.info, LucideIcons.circle),
     'Met': StatusStyle(StatusTone.success, LucideIcons.check),
   },
-  StatusDomain.document: {
-    'Draft': StatusStyle(StatusTone.warning, LucideIcons.pencil),
-    'Final': StatusStyle(StatusTone.success, LucideIcons.star),
-  },
   StatusDomain.health: {
     'On track': StatusStyle(StatusTone.success, LucideIcons.check),
     'At risk': StatusStyle(StatusTone.warning, LucideIcons.triangleAlert),
@@ -61,7 +49,6 @@ const Map<String, StatusStyle> flagStyles = {
   'Blocked': StatusStyle(StatusTone.danger, LucideIcons.octagonX),
   'Verified': StatusStyle(StatusTone.success, LucideIcons.shieldCheck),
   'Reviewed': StatusStyle(StatusTone.success, LucideIcons.check),
-  'Final': StatusStyle(StatusTone.success, LucideIcons.star),
   'High': StatusStyle(StatusTone.warning, LucideIcons.arrowUp),
 };
 

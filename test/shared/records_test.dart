@@ -97,24 +97,30 @@ void main() {
     expect(find.text('Doing'), findsWidgets);
   });
 
-  testWidgets('FileTile shows upload progress and a Final flag', (
-    tester,
-  ) async {
-    _tall(tester);
-    await tester.pumpWidget(
-      _host((ref) {
-        final d = ref.watch(workspaceDataProvider);
-        return Column(
-          children: [
-            FileTile(file: d.fileById('a-upload')!),
-            FileTile(file: d.fileById('a-style')!),
-          ],
-        );
-      }),
-    );
-    expect(find.text('62% uploaded'), findsOneWidget);
-    expect(find.text('Final file'), findsOneWidget);
-  });
+  testWidgets(
+    'NoteRow shows the first words, the project or none, and the pin',
+    (tester) async {
+      _tall(tester);
+      await tester.pumpWidget(
+        _host((ref) {
+          final d = ref.watch(workspaceDataProvider);
+          return Column(
+            children: [
+              NoteRow(note: d.noteById('n-brief')!),
+              NoteRow(note: d.noteById('n-ideas')!),
+            ],
+          );
+        }),
+      );
+      expect(
+        find.textContaining('Overview The opening chapter'),
+        findsOneWidget,
+      );
+      expect(find.text('Project Garden'), findsOneWidget);
+      expect(find.text('No project'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Pinned')), findsOneWidget);
+    },
+  );
 
   testWidgets('filter sheet changes a choice and closes with Done', (
     tester,

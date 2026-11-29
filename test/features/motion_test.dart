@@ -111,7 +111,7 @@ void main() {
     ) async {
       final (router, _) = await _app(tester);
       expect(_tabOpacity(tester, 0), 1);
-      router.go('/library');
+      router.go('/notes');
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 60));
       final mid = _tabOpacity(tester, 3);
@@ -123,7 +123,7 @@ void main() {
 
     testWidgets('with reduced motion it is a 100 ms fade', (tester) async {
       final (router, _) = await _app(tester, reduce: true);
-      router.go('/library');
+      router.go('/notes');
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 40));
       expect(_tabOpacity(tester, 3), lessThan(1));
@@ -407,7 +407,7 @@ void main() {
     tester,
   ) async {
     final (router, c) = await _app(tester);
-    for (final r in ['/tasks', '/projects', '/library', '/home']) {
+    for (final r in ['/tasks', '/projects', '/notes', '/home']) {
       router.go(r);
       await tester.pumpAndSettle(); // fails if anything animates forever
     }

@@ -15,5 +15,7 @@ Future<void> main() async {
   );
   // If a session was saved, check it and load the workspace in the background. The demo needs none of this.
   container.read(authProvider.notifier).bootstrap();
-  runApp(UncontrolledProviderScope(container: container, child: const TsumugiApp()));
+  runApp(
+    UncontrolledProviderScope(container: container, child: const TsumugiApp()),
+  );
 }

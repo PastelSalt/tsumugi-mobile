@@ -37,8 +37,8 @@ const _routes = [
   '/projects/project-garden?view=specs',
   '/projects/project-garden?view=files',
   '/projects/project-garden?view=history',
-  '/library',
-  '/library/doc/d-brief',
+  '/notes',
+  '/notes/n-brief',
   '/insights',
   '/account',
   '/help',
@@ -279,8 +279,6 @@ void main() {
       () {
         final generic = previewMessageFor('no such action');
         for (final label in [
-          'Edit',
-          'Add file',
           'Edit project',
           'Add requirement',
           'Edit milestone',
@@ -288,9 +286,6 @@ void main() {
           'Mark met',
           'Mark verified',
           'Link work',
-          'Download',
-          'Mark as final file',
-          'Unmark final file',
           'Mark reviewed',
           'Mark not reviewed',
         ]) {

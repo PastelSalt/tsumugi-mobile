@@ -16,7 +16,7 @@ import 'account_sheet.dart';
 
 /// Tablet layout (width from [wideBreakpoint]): a side rail with the five destinations (the website
 /// rail), Quick add, search and the account menu; the page beside it; and, when a record is selected
-/// on Tasks, Projects, a project or Library, its details docked on the right instead of in a sheet.
+/// on Tasks, Projects or a project, its details docked on the right instead of in a sheet.
 class WideShell extends ConsumerWidget {
   const WideShell({super.key, required this.navigationShell});
 
@@ -26,7 +26,7 @@ class WideShell extends ConsumerWidget {
     ('Home', LucideIcons.house),
     ('Projects', LucideIcons.folderKanban),
     ('Tasks', LucideIcons.listChecks),
-    ('Library', LucideIcons.library),
+    ('Notes', LucideIcons.notebookPen),
   ];
 
   @override

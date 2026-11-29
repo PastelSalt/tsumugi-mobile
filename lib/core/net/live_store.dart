@@ -33,6 +33,29 @@ class LiveNotifier extends Notifier<LiveState?> {
     state = LiveState(fixtures: fixtures, today: today);
   }
 
+  /// Puts a saved note into the list without downloading the whole workspace again.
+  void putNote(Note saved) {
+    final current = state;
+    if (current == null) return;
+    final d = current.fixtures.data;
+    state = LiveState(
+      today: current.today,
+      fixtures: Fixtures(
+        templates: current.fixtures.templates,
+        data: WorkspaceData(
+          projects: d.projects,
+          milestones: d.milestones,
+          tasks: d.tasks,
+          requirements: d.requirements,
+          notes: [
+            for (final n in d.notes) n.id == saved.id ? saved.withoutBody() : n,
+          ],
+          changes: d.changes,
+        ),
+      ),
+    );
+  }
+
   /// Reloads after a write. Failures keep what is on screen.
   Future<void> refresh() async {
     try {
@@ -111,6 +134,33 @@ class LiveGateway {
             body: {'name': name, 'templateKind': templateKind},
           )).map['id']
           as String;
+
+  Future<void> addUpdate(String taskId, String body) =>
+      _api.post('/tasks/$taskId/updates', body: {'body': body});
+
+  Future<void> removeUpdate(String taskId, String updateId) =>
+      _api.delete('/tasks/$taskId/updates/$updateId');
+
+  /// One note with its text.
+  Future<Note> getNote(String id) async =>
+      Note.fromJson((await _api.get('/notes/$id')).map);
+
+  Future<String> createNote({String? projectId}) async =>
+      (await _api.post('/notes', body: {'projectId': ?projectId})).map['id']
+          as String;
+
+  /// Saves changes and updates the list. A title or text change needs [baseRevision].
+  Future<Note> patchNote(String id, Map<String, Object?> patch) async {
+    final saved = Note.fromJson(
+      (await _api.patch('/notes/$id', body: patch)).map,
+    );
+    ref.read(liveProvider.notifier).putNote(saved);
+    return saved;
+  }
+
+  Future<void> deleteNote(String id) => _api.delete('/notes/$id');
+
+  Future<void> restoreNote(String id) => _api.post('/trash/note/$id/restore');
 
   Future<void> refresh() => ref.read(liveProvider.notifier).refresh();
 }

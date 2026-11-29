@@ -9,8 +9,8 @@ import '../features/help/help_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/insights/insights_screen.dart';
 import '../features/legal/legal_screen.dart';
-import '../features/library/doc_reader_screen.dart';
-import '../features/library/library_screen.dart';
+import '../features/notes/note_screen.dart';
+import '../features/notes/notes_screen.dart';
 import '../features/project/project_screen.dart';
 import '../features/projects/projects_screen.dart';
 import '../features/search/search_screen.dart';
@@ -60,6 +60,13 @@ GoRouter buildRouter({String initialLocation = '/'}) {
         path: '/reset-password',
         builder: (context, state) =>
             ResetPasswordScreen(preview: state.uri.queryParameters['preview']),
+      ),
+      // The Library became Notes. Documents kept their ids, so an old link to one still opens it.
+      GoRoute(path: '/library', redirect: (context, state) => '/notes'),
+      GoRoute(
+        path: '/library/doc/:noteId',
+        redirect: (context, state) =>
+            '/notes/${state.pathParameters['noteId']}',
       ),
       // Launcher shortcut "Add task" (tsumugi:///add): open Home with Quick add on top.
       GoRoute(path: '/add', builder: (context, state) => const _OpenQuickAdd()),
@@ -137,15 +144,14 @@ GoRouter buildRouter({String initialLocation = '/'}) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/library',
+                path: '/notes',
                 builder: (context, state) =>
-                    LibraryScreen(params: state.uri.queryParameters),
+                    NotesScreen(params: state.uri.queryParameters),
                 routes: [
                   GoRoute(
-                    path: 'doc/:fileId',
-                    builder: (context, state) => DocReaderScreen(
-                      fileId: state.pathParameters['fileId']!,
-                    ),
+                    path: ':noteId',
+                    builder: (context, state) =>
+                        NoteScreen(noteId: state.pathParameters['noteId']!),
                   ),
                 ],
               ),

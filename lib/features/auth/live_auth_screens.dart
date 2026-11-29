@@ -212,8 +212,7 @@ class _LiveSignUpState extends ConsumerState<LiveSignUpScreen> {
   @override
   Widget build(BuildContext context) => AuthShell(
     title: 'Start your next thread.',
-    intro:
-        'Create a home for the ideas, requirements, and deliverables you are bringing together.',
+    intro: 'Create a home for the ideas, requirements, and deliverables you are bringing together.',
     note: 'Your account is stored on the Tsumugi server you connect to.',
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,

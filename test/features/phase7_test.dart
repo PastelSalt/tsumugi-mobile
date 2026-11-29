@@ -48,7 +48,7 @@ void main() {
           'Home',
           'Projects',
           'Tasks',
-          'Library',
+          'Notes',
           'Insights',
         ]) {
           expect(find.text(label), findsWidgets, reason: label);
@@ -78,7 +78,7 @@ void main() {
     );
 
     testWidgets(
-      'tapping rows docks other records too: project work, specs and library files',
+      'tapping rows docks other records too: project work and specs',
       (tester) async {
         final (router, _) = await _app(tester, logical: _tablet);
         router.go('/projects/project-garden?view=specs&select=REQ-001');
@@ -86,14 +86,10 @@ void main() {
         expect(find.text('Acceptance criteria'), findsOneWidget);
         expect(find.byType(BottomSheet), findsNothing);
 
-        router.go('/library?select=a-cover');
+        router.go('/projects/project-garden?view=work&select=m1');
         await tester.pumpAndSettle();
-        expect(find.text('Mark as final file'), findsOneWidget);
+        expect(find.text('Edit milestone'), findsOneWidget);
         expect(find.byType(BottomSheet), findsNothing);
-
-        await tester.tap(find.text('cover-art-v2.png').first);
-        await tester.pumpAndSettle();
-        expect(find.text('Mark as final file'), findsOneWidget);
       },
     );
 
@@ -286,7 +282,7 @@ void main() {
         '/home': 'Welcome. Nothing here yet.',
         '/tasks': 'No tasks yet',
         '/projects': 'No projects yet',
-        '/library': 'Your library is empty',
+        '/notes': 'Write your first note',
         '/insights': 'No data yet',
       };
       for (final MapEntry(key: route, value: text) in expectations.entries) {

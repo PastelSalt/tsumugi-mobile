@@ -9,12 +9,17 @@ DateTime _now = _demoNow;
 String get demoToday => _today;
 DateTime get demoNow => _now;
 
+/// [demoNow] in the website's form, "2026-11-12T12:00:00".
+String get demoNowIso => _now.toIso8601String().substring(0, 19);
+
 /// Uses the server's `today` (YYYY-MM-DD) with the device's current time of day, so "2 h ago" counts from now.
 void setClock(String today, [DateTime? deviceNow]) {
   final d = deviceNow ?? DateTime.now();
   String two(int v) => v.toString().padLeft(2, '0');
   _today = today;
-  _now = DateTime.parse('${today}T${two(d.hour)}:${two(d.minute)}:${two(d.second)}');
+  _now = DateTime.parse(
+    '${today}T${two(d.hour)}:${two(d.minute)}:${two(d.second)}',
+  );
 }
 
 void resetClock() {

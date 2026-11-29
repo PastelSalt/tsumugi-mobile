@@ -4,18 +4,12 @@ import '../../core/theme/tokens.dart';
 
 const _generic =
     'This action is not part of the demo, so nothing was changed and nothing is saved or sent anywhere. '
-    'What does work for this session: completing, rescheduling, editing and deleting tasks, adding tasks and '
-    'projects, and your Account settings. They reset when you close the app.';
+    'What does work for this session: completing, planning, editing and deleting tasks, adding tasks, '
+    'projects and notes, and your Account settings. They reset when you close the app.';
 
 /// What each preview-only action would do in the full product, and what works in the demo instead
 /// (docs/PLAN-UX.md, U4: say what is real and what is not, in context).
 const _messages = <String, String>{
-  'Edit':
-      'In the full product you would edit this document here. In the demo documents are read-only. '
-      'You can still change the text size and jump between sections.',
-  'Add file':
-      'In the full product you would choose a file from your phone and attach it to a project. '
-      'Files are not part of the demo, so nothing was added.',
   'Edit project':
       'In the full product you would rename the project and change its status here. '
       'In the demo, projects stay as they are. You can add a new project for this session instead '
@@ -36,11 +30,8 @@ const _messages = <String, String>{
       'In the full product you would record that this was checked. '
       'Requirements are fixed sample data in the demo.',
   'Link work':
-      'In the full product you would link tasks and files to this requirement so the chain from why to what '
+      'In the full product you would link tasks to this requirement so the chain from why to what '
       'stays visible. Links are fixed sample data in the demo.',
-  'Download': 'In the full product this would save the file to your phone. The demo does not download or share files.',
-  'Mark as final file': 'In the full product this would mark the file as the final version. Files are fixed sample data in the demo.',
-  'Unmark final file': 'In the full product this would remove the final mark. Files are fixed sample data in the demo.',
   'Mark reviewed': 'In the full product you would record that you reviewed this change. Changes are fixed sample data in the demo.',
   'Mark not reviewed': 'In the full product you would clear the reviewed mark. Changes are fixed sample data in the demo.',
 };

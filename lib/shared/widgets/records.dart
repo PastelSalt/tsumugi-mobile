@@ -235,10 +235,7 @@ class RequirementRow extends ConsumerWidget {
                     ? 'No criteria'
                     : '${criteria.met}/${criteria.total} criteria',
               ),
-              _meta(
-                context,
-                '${plural(links.tasks.length, 'task')} · ${plural(links.files.length, 'file')}',
-              ),
+              _meta(context, plural(links.tasks.length, 'task')),
               if (links.gapTask)
                 const TonePill(
                   label: 'No work yet',
@@ -255,193 +252,74 @@ class RequirementRow extends ConsumerWidget {
   }
 }
 
-const _kindIcons = <String, IconData>{
-  'document': LucideIcons.fileText,
-  'image': LucideIcons.image,
-  'media': LucideIcons.music,
-  'data': LucideIcons.table,
-  'link': LucideIcons.link2,
-};
+/// One note in a list: title, first words, then its project, date and tags.
+class NoteRow extends ConsumerWidget {
+  const NoteRow({
+    super.key,
+    required this.note,
+    this.onTap,
+    this.showProject = true,
+  });
 
-Color _kindColor(BuildContext context, String kind) {
-  final t = context.tokens;
-  return switch (kind) {
-    'image' => t.blueSoft,
-    'document' => t.butterSoft,
-    'media' => t.lilac,
-    'data' => t.greenSoft,
-    'link' => t.pinkSoft,
-    _ => t.line,
-  };
-}
-
-/// Coloured thumbnail with the kind icon and extension (website `FileThumb`).
-class FileThumb extends StatelessWidget {
-  const FileThumb({super.key, required this.file, this.large = false});
-
-  final WorkFile file;
-  final bool large;
+  final Note note;
+  final VoidCallback? onTap;
+  final bool showProject;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final data = ref.watch(workspaceDataProvider);
     final t = context.tokens;
-    final size = large ? 160.0 : 56.0;
-    return ExcludeSemantics(
-      child: Container(
-        width: large ? double.infinity : size,
-        height: size,
-        decoration: BoxDecoration(
-          color: _kindColor(context, file.kind),
-          borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-        ),
+    final project = note.projectId == null
+        ? null
+        : data.projectById(note.projectId!);
+    return RowCard(
+      onTap: onTap ?? () => openRecord(context, 'Note', note.id),
+      child: SizedBox(
+        width: double.infinity,
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              _kindIcons[file.kind] ?? LucideIcons.file,
-              size: large ? 40 : 22,
-              color: t.ink,
-            ),
-            Text(
-              file.ext == 'link' ? 'link' : '.${file.ext}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textScaler: large ? null : TextScaler.noScaling,
-              style: TextStyle(
-                height: 1.2,
-                fontSize: AppTokens.textMeta,
-                color: t.ink,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Library grid tile or project Files tile.
-class FileTile extends ConsumerWidget {
-  const FileTile({
-    super.key,
-    required this.file,
-    this.onTap,
-    this.selected = false,
-  });
-
-  final WorkFile file;
-  final VoidCallback? onTap;
-  final bool selected;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final project = ref
-        .watch(workspaceDataProvider)
-        .projectById(file.projectId);
-    final size = file.progress != null
-        ? '${file.progress}% uploaded'
-        : file.kind == 'link'
-        ? (file.host ?? 'Link')
-        : formatBytes(file.bytes);
-    return RowCard(
-      selected: selected,
-      onTap: onTap ?? () => showRecordSheet(context, 'File', file.id),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          FileThumb(file: file, large: true),
-          const SizedBox(height: AppTokens.space2),
-          Text(
-            file.name,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-          if (project != null) _meta(context, project.name),
-          const SizedBox(height: 4),
-          Wrap(
-            spacing: AppTokens.space2,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              _meta(context, size),
-              if (file.body != null && file.status != null)
-                StatusBadge(StatusDomain.document, file.status!),
-              if (file.body == null && isFinalFile(file))
-                const Flag('Final', label: 'Final file'),
-            ],
-          ),
-          if (file.progress != null) ...[
-            const SizedBox(height: 6),
-            TsProgressBar(
-              value: file.progress!,
-              max: 100,
-              label: '${file.name} upload',
-              showCount: false,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// List-mode file row (Library list layout).
-class FileRow extends ConsumerWidget {
-  const FileRow({
-    super.key,
-    required this.file,
-    this.onTap,
-    this.selected = false,
-  });
-
-  final WorkFile file;
-  final VoidCallback? onTap;
-  final bool selected;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final project = ref
-        .watch(workspaceDataProvider)
-        .projectById(file.projectId);
-    return RowCard(
-      selected: selected,
-      onTap: onTap ?? () => showRecordSheet(context, 'File', file.id),
-      child: Row(
-        children: [
-          FileThumb(file: file),
-          const SizedBox(width: AppTokens.space3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            Row(
               children: [
-                Text(
-                  file.name,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                Wrap(
-                  spacing: AppTokens.space2,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    if (project != null) _meta(context, project.name),
-                    _meta(
-                      context,
-                      file.bytes > 0
-                          ? formatBytes(file.bytes)
-                          : (file.host ?? ''),
-                    ),
-                    if (file.body != null && file.status != null)
-                      StatusBadge(StatusDomain.document, file.status!),
-                    if (file.body == null && isFinalFile(file))
-                      const Flag('Final', label: 'Final file'),
-                  ],
+                if (note.pinned) ...[
+                  Icon(
+                    LucideIcons.pin,
+                    size: 14,
+                    color: t.pink,
+                    semanticLabel: 'Pinned',
+                  ),
+                  const SizedBox(width: 6),
+                ],
+                Expanded(
+                  child: Text(
+                    note.title,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
                 ),
               ],
             ),
-          ),
-        ],
+            const SizedBox(height: 2),
+            Text(
+              note.preview.isEmpty ? 'No text yet' : note.preview,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: AppTokens.textMeta,
+                color: t.onSurfaceMuted,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: AppTokens.space2,
+              runSpacing: 4,
+              children: [
+                if (showProject) _meta(context, project?.name ?? 'No project'),
+                _meta(context, formatDate(note.updatedAt)),
+                for (final tag in note.tags.take(3)) _meta(context, '#$tag'),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -510,11 +388,6 @@ class ChangeEntry extends ConsumerWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         _meta(context, '${change.recordType}: $record'),
-                        if (change.toVersion != null)
-                          _meta(
-                            context,
-                            'v${change.fromVersion} → v${change.toVersion}',
-                          ),
                         _meta(context, timeAgo(change.at)),
                         if (change.reviewed) const Flag('Reviewed'),
                       ],
@@ -536,7 +409,7 @@ const _typeIcons = <String, IconData>{
   'Milestone': LucideIcons.flag,
   'Task': LucideIcons.listChecks,
   'Requirement': LucideIcons.clipboardList,
-  'File': LucideIcons.fileText,
+  'Note': LucideIcons.notebookPen,
   'Change': LucideIcons.history,
 };
 

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../net/live_store.dart';
+import 'format.dart';
 import 'models.dart';
 
 /// Loads the sample data bundled from the website (`assets/data/fixtures.json`).
@@ -35,6 +36,9 @@ class SessionState {
     this.tasks = const [],
     this.taskOverrides = const {},
     this.deletedTaskIds = const {},
+    this.notes = const [],
+    this.noteOverrides = const {},
+    this.deletedNoteIds = const {},
     this.touchedId,
     this.touchedAt,
   });
@@ -49,6 +53,9 @@ class SessionState {
   final List<Task> tasks;
   final Map<String, Task> taskOverrides;
   final Set<String> deletedTaskIds;
+  final List<Note> notes;
+  final Map<String, Note> noteOverrides;
+  final Set<String> deletedNoteIds;
 
   SessionState copyWith({
     List<Project>? projects,
@@ -56,6 +63,9 @@ class SessionState {
     List<Task>? tasks,
     Map<String, Task>? taskOverrides,
     Set<String>? deletedTaskIds,
+    List<Note>? notes,
+    Map<String, Note>? noteOverrides,
+    Set<String>? deletedNoteIds,
     String? touchedId,
     DateTime? touchedAt,
   }) => SessionState(
@@ -64,6 +74,9 @@ class SessionState {
     tasks: tasks ?? this.tasks,
     taskOverrides: taskOverrides ?? this.taskOverrides,
     deletedTaskIds: deletedTaskIds ?? this.deletedTaskIds,
+    notes: notes ?? this.notes,
+    noteOverrides: noteOverrides ?? this.noteOverrides,
+    deletedNoteIds: deletedNoteIds ?? this.deletedNoteIds,
     touchedId: touchedId ?? this.touchedId,
     touchedAt: touchedAt ?? this.touchedAt,
   );
@@ -73,7 +86,10 @@ class SessionState {
       projects.length +
       tasks.length +
       taskOverrides.length +
-      deletedTaskIds.length;
+      deletedTaskIds.length +
+      notes.length +
+      noteOverrides.length +
+      deletedNoteIds.length;
 }
 
 class SessionNotifier extends Notifier<SessionState> {
@@ -94,13 +110,23 @@ class SessionNotifier extends Notifier<SessionState> {
   void undo() {
     if (_history.isEmpty) return;
     final entry = _history.removeLast();
-    state = entry.before;
+    final noteId = entry.noteId;
+    // Undoing a task change must not take back writing done in notes since then.
+    state = noteId == null
+        ? entry.before.copyWith(
+            notes: state.notes,
+            noteOverrides: state.noteOverrides,
+            deletedNoteIds: state.deletedNoteIds,
+          )
+        : state.copyWith(
+            deletedNoteIds: {...state.deletedNoteIds}..remove(noteId),
+          );
     final inverse = entry.inverse;
     if (inverse != null) _runLive(inverse);
   }
 
-  void _remember({Future<void> Function()? inverse}) {
-    _history.add(_Entry(state, inverse));
+  void _remember({Future<void> Function()? inverse, String? noteId}) {
+    _history.add(_Entry(state, inverse, noteId));
     if (_history.length > _historyLimit) _history.removeAt(0);
   }
 
@@ -131,7 +157,10 @@ class SessionNotifier extends Notifier<SessionState> {
     for (final k in keys)
       k: switch (k) {
         'status' => t.status,
+        'start' => t.start,
         'due' => t.due,
+        'prerequisiteIds' => t.prerequisiteIds,
+        'link' => t.link,
         'priority' => t.priority,
         'blocked' => t.blocked,
         'title' => t.title,
@@ -204,11 +233,8 @@ class SessionNotifier extends Notifier<SessionState> {
   }
 
   /// Sets "To do", "Doing" or "Done".
-  bool setTaskStatus(String id, String status) => _edit(
-    id,
-    (t) => t.copyWith(status: status),
-    patch: {'status': status},
-  );
+  bool setTaskStatus(String id, String status) =>
+      _edit(id, (t) => t.copyWith(status: status), patch: {'status': status});
 
   /// Done becomes "To do" again; anything else becomes Done. Returns the new status, or null if the
   /// task does not exist.
@@ -220,12 +246,159 @@ class SessionNotifier extends Notifier<SessionState> {
     return next;
   }
 
-  /// Moves the due date (null clears it).
-  bool rescheduleTask(String id, String? due) => _edit(
+  /// Moves the due date (null clears it). A date before the start brings the start along, as the
+  /// server does.
+  bool rescheduleTask(String id, String? due) {
+    final task = _task(id);
+    if (task == null) return false;
+    final moveStart =
+        due != null && task.start != null && task.start!.compareTo(due) > 0;
+    return _edit(
+      id,
+      (t) => due == null
+          ? t.copyWith(clearDue: true)
+          : t.copyWith(due: due, start: moveStart ? due : null),
+      patch: {'due': due, if (moveStart) 'start': due},
+    );
+  }
+
+  /// Sets or clears the start date. Refused (false) when it would come after the due date.
+  bool setTaskStart(String id, String? start) {
+    final due = _task(id)?.due;
+    if (start != null && due != null && start.compareTo(due) > 0) return false;
+    return _edit(
+      id,
+      (t) => start == null
+          ? t.copyWith(clearStart: true)
+          : t.copyWith(start: start),
+      patch: {'start': start},
+    );
+  }
+
+  bool setTaskPrerequisites(String id, List<String> prerequisiteIds) => _edit(
     id,
-    (t) => due == null ? t.copyWith(clearDue: true) : t.copyWith(due: due),
-    patch: {'due': due},
+    (t) => t.copyWith(prerequisiteIds: prerequisiteIds),
+    patch: {'prerequisiteIds': prerequisiteIds},
   );
+
+  bool setTaskLink(String id, String link) =>
+      _edit(id, (t) => t.copyWith(link: link), patch: {'link': link});
+
+  /// Adds a dated progress update. Signed in it is saved to the server at once.
+  Future<bool> addTaskUpdate(String id, String body) async {
+    final task = _task(id);
+    if (task == null) return false;
+    if (_isLive) {
+      return _tryLive(() => _gateway.addUpdate(id, body));
+    }
+    final update = TaskUpdate('s-u${++_sequence}', body, demoNowIso);
+    _commit(
+      state.copyWith(
+        taskOverrides: {
+          ...state.taskOverrides,
+          id: task.copyWith(updates: [update, ...task.updates]),
+        },
+      ),
+    );
+    return true;
+  }
+
+  Future<bool> removeTaskUpdate(String id, String updateId) async {
+    final task = _task(id);
+    if (task == null) return false;
+    if (_isLive) {
+      return _tryLive(() => _gateway.removeUpdate(id, updateId));
+    }
+    _commit(
+      state.copyWith(
+        taskOverrides: {
+          ...state.taskOverrides,
+          id: task.copyWith(
+            updates: [
+              for (final u in task.updates)
+                if (u.id != updateId) u,
+            ],
+          ),
+        },
+      ),
+    );
+    return true;
+  }
+
+  /// A server call whose failure is shown; on success the workspace is reloaded.
+  Future<bool> _tryLive(Future<void> Function() call) async {
+    try {
+      await call();
+    } catch (e) {
+      ref.read(liveErrorProvider.notifier).report(e);
+      return false;
+    }
+    await _gateway.refresh();
+    return true;
+  }
+
+  // ---- notes ----
+
+  Note? _note(String id) {
+    if (state.deletedNoteIds.contains(id)) return null;
+    final override = state.noteOverrides[id];
+    if (override != null) return override;
+    final Fixtures base =
+        ref.read(liveProvider)?.fixtures ?? ref.read(fixturesProvider);
+    for (final n in [...base.data.notes, ...state.notes]) {
+      if (n.id == id) return n;
+    }
+    return null;
+  }
+
+  /// Creates an empty note and returns its id (null if the server refused).
+  Future<String?> createNote({String? projectId}) async {
+    if (_isLive) {
+      String? id;
+      final ok = await _tryLive(
+        () async => id = await _gateway.createNote(projectId: projectId),
+      );
+      return ok ? id : null;
+    }
+    final id = 's-n${++_sequence}';
+    state = state.copyWith(
+      notes: [
+        ...state.notes,
+        Note(
+          id: id,
+          projectId: projectId,
+          title: 'Untitled note',
+          body: '',
+          updatedAt: demoToday,
+          editedAt: demoNowIso,
+          session: true,
+        ),
+      ],
+    );
+    return id;
+  }
+
+  /// Demo only: keeps a note's changes in memory. Typing is not an Undo step.
+  void editDemoNote(String id, Note Function(Note) change) {
+    final note = _note(id);
+    if (note == null) return;
+    final edited = change(note)
+        .copyWith(updatedAt: demoToday, editedAt: demoNowIso);
+    state = state.copyWith(noteOverrides: {...state.noteOverrides, id: edited});
+  }
+
+  /// Moves a note to Recently deleted (demo: hides it). Undo brings it back.
+  Future<bool> deleteNote(String id) async {
+    if (_note(id) == null && !_isLive) return false;
+    if (_isLive) {
+      final ok = await _tryLive(() => _gateway.deleteNote(id));
+      if (ok) _remember(inverse: () => _gateway.restoreNote(id), noteId: id);
+      return ok;
+    }
+    _remember(noteId: id);
+    state = state.copyWith(deletedNoteIds: {...state.deletedNoteIds, id});
+    return true;
+  }
 
   /// "normal" or "high".
   bool setTaskPriority(String id, String priority) => _edit(
@@ -243,10 +416,7 @@ class SessionNotifier extends Notifier<SessionState> {
   bool editTask(String id, {String? title, String? notes}) => _edit(
     id,
     (t) => t.copyWith(title: title, notes: notes),
-    patch: {
-      'title': ?title,
-      'notes': ?notes,
-    },
+    patch: {'title': ?title, 'notes': ?notes},
   );
 
   bool toggleSubtask(String id, int index) {
@@ -314,7 +484,8 @@ class SessionNotifier extends Notifier<SessionState> {
   }) {
     final id = 's-t${++_sequence}';
     final live = _isLive;
-    String? serverId; // known once the server has saved the task, so Undo can delete it
+    String?
+    serverId; // known once the server has saved the task, so Undo can delete it
     _remember(
       inverse: live
           ? () async {
@@ -441,7 +612,13 @@ final workspaceDataProvider = Provider<WorkspaceData>((ref) {
         session.taskOverrides[t.id] ?? t,
     ],
     requirements: base.requirements,
-    files: base.files,
+    notes: [
+      for (final n in [
+        ...base.notes.where((n) => !session.deletedNoteIds.contains(n.id)),
+        ...session.notes.where((n) => !session.deletedNoteIds.contains(n.id)),
+      ])
+        session.noteOverrides[n.id] ?? n,
+    ],
     changes: base.changes,
   );
 });
@@ -453,8 +630,10 @@ final templatesProvider = Provider<List<ProjectTemplate>>((ref) {
 });
 
 /// One step of Undo: the overlay as it was, and (signed in only) how to undo it on the server.
+/// [noteId] marks a deleted note, which Undo brings back without touching anything else.
 class _Entry {
-  const _Entry(this.before, this.inverse);
+  const _Entry(this.before, this.inverse, [this.noteId]);
   final SessionState before;
   final Future<void> Function()? inverse;
+  final String? noteId;
 }

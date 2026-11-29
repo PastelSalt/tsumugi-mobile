@@ -67,6 +67,10 @@ class CalendarView extends StatelessWidget {
     required this.onDay,
     this.onSelectTask,
     this.sundayStart = false,
+    this.defaultDay,
+    this.endDate,
+    this.showProject = true,
+    this.onToday,
   });
 
   final WorkspaceData data;
@@ -81,10 +85,22 @@ class CalendarView extends StatelessWidget {
   /// Weeks start on Sunday (the Account preference).
   final bool sundayStart;
 
+  /// Where a project's month opens (its next deadline). Null: today.
+  final String? defaultDay;
+
+  /// The project's end date, marked in the grid.
+  final String? endDate;
+
+  /// Whether each task names its project.
+  final bool showProject;
+
+  /// What "Today" does when the month does not open on today.
+  final VoidCallback? onToday;
+
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    final key = month ?? demoToday.substring(0, 7);
+    final key = month ?? (defaultDay ?? demoToday).substring(0, 7);
     final cells = buildMonthGrid(key, sundayStart: sundayStart);
     final tasks = [
       for (final task in data.tasks)
@@ -106,6 +122,8 @@ class CalendarView extends StatelessWidget {
     final title = '${_monthNames[d.month - 1]} ${d.year}';
     final selectedDay = day != null && cells.contains(day)
         ? day!
+        : (defaultDay != null && defaultDay!.startsWith(key))
+        ? defaultDay!
         : (demoToday.startsWith(key) ? demoToday : '$key-01');
     final agenda = byDay(selectedDay);
     final isCurrent = key == demoToday.substring(0, 7);
@@ -127,7 +145,7 @@ class CalendarView extends StatelessWidget {
               icon: const Icon(LucideIcons.chevronLeft),
             ),
             OutlinedButton(
-              onPressed: isCurrent ? null : () => onMonth(null),
+              onPressed: onToday ?? (isCurrent ? null : () => onMonth(null)),
               child: const Text('Today'),
             ),
             IconButton(
@@ -183,6 +201,7 @@ class CalendarView extends StatelessWidget {
                                 monthKey: key,
                                 selected: date == selectedDay,
                                 items: byDay(date),
+                                ends: date == endDate,
                                 onTap: () => onDay(date),
                               ),
                             ),
@@ -205,6 +224,14 @@ class CalendarView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppTokens.space2),
+        if (selectedDay == endDate)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppTokens.space2),
+            child: Text(
+              'The project ends on this day.',
+              style: TextStyle(color: t.onSurfaceMuted),
+            ),
+          ),
         if (agenda.tasks.isEmpty && agenda.milestones.isEmpty)
           Text('Nothing is due on this day.', style: TextStyle(color: t.muted))
         else
@@ -244,7 +271,7 @@ class CalendarView extends StatelessWidget {
               for (final task in agenda.tasks)
                 TaskTile(
                   task: task,
-                  showProject: true,
+                  showProject: showProject,
                   onTap: onSelectTask == null
                       ? null
                       : () => onSelectTask!(task.id),
@@ -263,6 +290,7 @@ class _DayCell extends StatelessWidget {
     required this.selected,
     required this.items,
     required this.onTap,
+    this.ends = false,
   });
 
   final String date;
@@ -271,6 +299,9 @@ class _DayCell extends StatelessWidget {
   final ({List<Task> tasks, List<Milestone> milestones}) items;
   final VoidCallback onTap;
 
+  /// The project ends on this day.
+  final bool ends;
+
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
@@ -278,7 +309,7 @@ class _DayCell extends StatelessWidget {
     final inMonth = date.startsWith(monthKey);
     final isToday = date == demoToday;
     final label =
-        '${formatDate(date)}${isToday ? ', today' : ''}, $count ${count == 1 ? 'item' : 'items'}';
+        '${formatDate(date)}${isToday ? ', today' : ''}, $count ${count == 1 ? 'item' : 'items'}${ends ? ', the project ends' : ''}';
     final dots = <Color>[
       for (final _ in items.milestones) t.ink,
       for (final task in items.tasks)
@@ -301,8 +332,8 @@ class _DayCell extends StatelessWidget {
                 : (inMonth ? t.paper : Colors.transparent),
             borderRadius: BorderRadius.circular(AppTokens.radiusSm),
             border: Border.all(
-              color: selected ? t.ink : (isToday ? t.pink : t.line),
-              width: selected || isToday ? 2 : 1,
+              color: selected || ends ? t.ink : (isToday ? t.pink : t.line),
+              width: selected || isToday || ends ? 2 : 1,
             ),
           ),
           child: ExcludeSemantics(

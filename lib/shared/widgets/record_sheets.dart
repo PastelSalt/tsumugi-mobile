@@ -4,23 +4,25 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/data/format.dart';
-import '../../core/data/kinds.dart';
 import '../../core/data/selectors.dart';
 import '../../core/data/status.dart';
 import '../../core/data/workspace_store.dart';
 import '../../core/theme/tokens.dart';
 import 'badges.dart';
 import 'layout.dart';
+import 'linked_text.dart';
 import 'preview_sheet.dart';
 import 'records.dart';
-import 'states.dart';
 import 'task_actions.dart';
+import 'task_planning.dart';
 
 /// Opens a record from anywhere (relation chips, search, links between records).
-/// A project opens its page; every other record opens its detail sheet over the current screen.
+/// A project or a note opens its page; every other record opens its detail sheet over the screen.
 void openRecord(BuildContext context, String type, String id) {
   if (type == 'Project') {
     GoRouter.of(context).go('/projects/$id');
+  } else if (type == 'Note') {
+    GoRouter.of(context).go('/notes/$id');
   } else {
     showRecordSheet(context, type, id);
   }
@@ -36,8 +38,6 @@ Widget recordPanel(String type, String id) {
       return MilestonePanel(milestoneId: id);
     case 'Requirement':
       return RequirementPanel(requirementId: id);
-    case 'File':
-      return FilePanel(fileId: id);
     case 'Change':
       return ChangePanel(changeId: id);
   }
@@ -183,13 +183,16 @@ class TaskPanel extends ConsumerWidget {
           if (task.priority == 'high')
             const Flag('High', label: 'High priority'),
         ]),
-        if (task.notes.isNotEmpty) Text(task.notes),
+        if (task.notes.isNotEmpty) LinkedText(task.notes),
+        TaskLink(task: task),
         Fields(
           items: [
             ('Due', DueLabel(due: task.due, done: task.status == 'Done')),
             ('Milestone', Text(milestone?.title ?? 'None')),
           ],
         ),
+        StartDate(task: task),
+        WaitsOn(task: task),
         if (task.subtasks.isNotEmpty)
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -218,21 +221,25 @@ class TaskPanel extends ConsumerWidget {
                 ),
             ],
           ),
+        TaskUpdates(key: ValueKey('updates-${task.id}'), task: task),
         LensBlock(
           why: [
             RelationChip(type: 'Project', id: task.projectId),
             if (milestone != null)
               RelationChip(type: 'Milestone', id: milestone.id),
             for (final id in task.requirementIds)
-              RelationChip(type: 'Requirement', id: id, label: id),
+              RelationChip(
+                type: 'Requirement',
+                id: id,
+                label: data.requirementById(id)?.label ?? id,
+              ),
           ],
           becomes: [
-            for (final id in task.fileIds) RelationChip(type: 'File', id: id),
             for (final id in task.changeIds)
               RelationChip(type: 'Change', id: id),
           ],
           emptyWhy: 'Not linked to a requirement yet.',
-          emptyBecomes: 'No files or changes yet.',
+          emptyBecomes: 'No changes yet.',
         ),
         if (task.session)
           const _Note(
@@ -361,116 +368,18 @@ class RequirementPanel extends ConsumerWidget {
           becomes: [
             for (final task in links.tasks)
               RelationChip(type: 'Task', id: task.id),
-            for (final f in links.files) RelationChip(type: 'File', id: f.id),
           ],
           emptyWhy: 'Linked to the project objective.',
-          emptyBecomes: 'No work or files yet.',
+          emptyBecomes: 'No work yet.',
         ),
-        if (links.gapTask || links.gapFile)
-          _chips([
-            if (links.gapTask)
-              const TonePill(
-                label: 'No task yet',
-                tone: StatusTone.warning,
-                quiet: true,
-              ),
-            if (links.gapFile)
-              const TonePill(
-                label: 'No final file yet',
-                tone: StatusTone.warning,
-                quiet: true,
-              ),
+        if (links.gapTask)
+          _chips(const [
+            TonePill(
+              label: 'No task yet',
+              tone: StatusTone.warning,
+              quiet: true,
+            ),
           ]),
-      ],
-    );
-  }
-}
-
-class FilePanel extends ConsumerWidget {
-  const FilePanel({super.key, required this.fileId});
-  final String fileId;
-
-  static const _previewable = {'png', 'jpg', 'md', 'pdf'};
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final data = ref.watch(workspaceDataProvider);
-    final f = data.fileById(fileId);
-    if (f == null) return const _NotFoundPanel();
-    final t = context.tokens;
-    final Widget preview;
-    if (f.kind == 'link') {
-      preview = _Unsupported(
-        'Opens an external site (${f.host}). Tsumugi does not store this file.',
-      );
-    } else if (f.progress != null) {
-      preview = _Unsupported(
-        'Upload is ${f.progress}% complete (sample progress).',
-      );
-    } else if (_previewable.contains(f.ext)) {
-      preview = Column(
-        children: [
-          FileThumb(file: f, large: true),
-          const SizedBox(height: 4),
-          Text(
-            'Preview area — sample illustration',
-            style: TextStyle(fontSize: AppTokens.textMeta, color: t.muted),
-          ),
-        ],
-      );
-    } else {
-      preview = _Unsupported(
-        '.${f.ext} files can’t be previewed here. Download it to open it in another app.',
-      );
-    }
-    return DetailPanel(
-      title: f.name,
-      kicker:
-          '${kindLabel(f.kind)} · ${data.projectById(f.projectId)?.name ?? ''}',
-      actions: [
-        if (f.body != null)
-          FilledButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              GoRouter.of(context).go('/library/doc/${f.id}');
-            },
-            child: const Text('Open'),
-          )
-        else
-          const PreviewAction(label: 'Download', primary: true),
-        PreviewAction(
-          label: isFinalFile(f) ? 'Unmark final file' : 'Mark as final file',
-        ),
-      ],
-      children: [
-        preview,
-        Text(f.description),
-        Fields(
-          items: [
-            ('Type', Text('${kindLabel(f.kind)} (.${f.ext})')),
-            ('Size', f.bytes > 0 ? Text(formatBytes(f.bytes)) : null),
-            ('Updated', Text(formatDate(f.updatedAt))),
-            ('Final file', Text(isFinalFile(f) ? 'Yes' : 'No')),
-          ],
-        ),
-        _chips([
-          for (final tag in f.tags)
-            TonePill(label: '#$tag', tone: StatusTone.neutral, quiet: true),
-        ]),
-        LensBlock(
-          why: [
-            for (final id in f.requirementIds)
-              RelationChip(type: 'Requirement', id: id, label: id),
-          ],
-          becomes: [
-            for (final id in f.taskIds) RelationChip(type: 'Task', id: id),
-          ],
-          emptyWhy: 'Not linked to a requirement.',
-          emptyBecomes: 'Not linked to a task.',
-        ),
-        const _Note(
-          'Only metadata is shown here. Files themselves belong in object storage, not in the app.',
-        ),
       ],
     );
   }
@@ -503,12 +412,11 @@ class ChangePanel extends ConsumerWidget {
         Fields(
           items: [
             ('When', Text(c.at.replaceFirst('T', ' ').substring(0, 16))),
-            ('Affected', Text('${c.recordType} ${c.recordId}')),
             (
-              'Versions',
-              c.toVersion == null
-                  ? null
-                  : Text('v${c.fromVersion} → v${c.toVersion}'),
+              'Affected',
+              Text(
+                '${c.recordType}: ${data.recordTitle(c.recordType, c.recordId)}',
+              ),
             ),
           ],
         ),
@@ -516,21 +424,15 @@ class ChangePanel extends ConsumerWidget {
           why: [
             for (final id in c.taskIds) RelationChip(type: 'Task', id: id),
             for (final id in c.requirementIds)
-              RelationChip(type: 'Requirement', id: id, label: id),
+              RelationChip(
+                type: 'Requirement',
+                id: id,
+                label: data.requirementById(id)?.label ?? id,
+              ),
           ],
           becomes: [RelationChip(type: c.recordType, id: c.recordId)],
           emptyWhy: 'No linked work.',
         ),
-        if (c.diff != null)
-          OutlinedButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              GoRouter.of(context).go(
-                '/projects/${c.projectId}?view=history&mode=compare&rev=${c.id}',
-              );
-            },
-            child: const Text('Open comparison'),
-          ),
       ],
     );
   }
@@ -555,16 +457,4 @@ class _Note extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Unsupported extends StatelessWidget {
-  const _Unsupported(this.reason);
-  final String reason;
-
-  @override
-  Widget build(BuildContext context) => EmptyState(
-    title: 'No preview available',
-    body: reason,
-    icon: LucideIcons.eyeOff,
-  );
 }

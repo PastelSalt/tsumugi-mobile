@@ -142,6 +142,34 @@ class TaskActions {
     );
   }
 
+  /// Sets or removes the start date.
+  void setStart(Task task, String? start) {
+    if (task.start == start) return;
+    if (!_session.setTaskStart(task.id, start)) return;
+    _feedback.haptic(Haptic.light);
+    _undo(
+      start == null
+          ? 'Removed the start date from ${_quote(task.title)}'
+          : '${_quote(task.title)} starts ${formatDate(start)}',
+    );
+  }
+
+  void setPrerequisites(Task task, List<String> prerequisiteIds) {
+    _session.setTaskPrerequisites(task.id, prerequisiteIds);
+    _feedback.haptic(Haptic.selection);
+    _undo('Changed what ${_quote(task.title)} waits on');
+  }
+
+  void setLink(Task task, String link) {
+    _session.setTaskLink(task.id, link);
+    _feedback.haptic(Haptic.selection);
+    _undo(
+      link.isEmpty
+          ? 'Removed the link from ${_quote(task.title)}'
+          : 'Saved the link of ${_quote(task.title)}',
+    );
+  }
+
   void toggleSubtask(Task task, int index) {
     _session.toggleSubtask(task.id, index);
     _feedback.haptic(Haptic.selection);

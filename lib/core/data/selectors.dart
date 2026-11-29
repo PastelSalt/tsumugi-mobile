@@ -31,13 +31,13 @@ class ProjectCounts {
     required this.tasks,
     required this.milestones,
     required this.requirements,
-    required this.files,
+    required this.notes,
     required this.changes,
   });
   final int tasks;
   final int milestones;
   final int requirements;
-  final int files;
+  final int notes;
   final int changes;
 }
 
@@ -91,22 +91,16 @@ class RecentItem {
 class RequirementLinks {
   const RequirementLinks({
     required this.tasks,
-    required this.files,
     required this.changes,
     required this.milestone,
     required this.gapTask,
-    required this.gapFile,
   });
   final List<Task> tasks;
-  final List<WorkFile> files;
   final List<Change> changes;
   final Milestone? milestone;
 
   /// No task is linked yet.
   final bool gapTask;
-
-  /// No final file is linked yet.
-  final bool gapFile;
 }
 
 class Coverage {
@@ -150,10 +144,6 @@ String milestoneState(Milestone m) {
   return 'Upcoming';
 }
 
-/// A file is "final" when a document has status Final, or any other file is flagged final.
-bool isFinalFile(WorkFile f) =>
-    f.body != null ? f.status == 'Final' : f.isFinal;
-
 CriteriaProgress criteriaProgress(Requirement r) => CriteriaProgress(
   r.acceptance.where((c) => c.met).length,
   r.acceptance.length,
@@ -166,15 +156,15 @@ extension Selectors on WorkspaceData {
   Task? taskById(String id) => _first(tasks, (t) => t.id == id);
   Requirement? requirementById(String id) =>
       _first(requirements, (r) => r.id == id);
-  WorkFile? fileById(String id) => _first(files, (f) => f.id == id);
+  Note? noteById(String id) => _first(notes, (n) => n.id == id);
   Change? changeById(String id) => _first(changes, (c) => c.id == id);
 
-  /// Record type ("Task", "Milestone", "Requirement", "File" or "Change") for an id, or null.
+  /// Record type ("Task", "Milestone", "Requirement", "Note" or "Change") for an id, or null.
   String? recordTypeOf(String id) {
     if (taskById(id) != null) return 'Task';
     if (milestoneById(id) != null) return 'Milestone';
     if (requirementById(id) != null) return 'Requirement';
-    if (fileById(id) != null) return 'File';
+    if (noteById(id) != null) return 'Note';
     if (changeById(id) != null) return 'Change';
     return null;
   }
@@ -202,8 +192,24 @@ extension Selectors on WorkspaceData {
       scoped(milestones, projectId, (m) => m.projectId);
   List<Requirement> requirementsIn(String? projectId) =>
       scoped(requirements, projectId, (r) => r.projectId);
-  List<WorkFile> filesIn(String? projectId) =>
-      scoped(files, projectId, (f) => f.projectId);
+
+  /// Pinned first, then the most recently edited. [projectId] is null or "all" for every note,
+  /// "none" for notes outside any project, or a project's id.
+  List<Note> notesFor([String? projectId]) => stableSorted(
+    [
+      for (final n in notes)
+        if (projectId == null ||
+            projectId == 'all' ||
+            (projectId == 'none'
+                ? n.projectId == null
+                : n.projectId == projectId))
+          n,
+    ],
+    (a, b) {
+      if (a.pinned != b.pinned) return a.pinned ? -1 : 1;
+      return b.editedAt.compareTo(a.editedAt);
+    },
+  );
   List<Change> changesIn(String? projectId) =>
       scoped(changes, projectId, (c) => c.projectId);
 
@@ -233,7 +239,7 @@ extension Selectors on WorkspaceData {
     tasks: tasks.where((i) => i.projectId == projectId).length,
     milestones: milestones.where((i) => i.projectId == projectId).length,
     requirements: requirements.where((i) => i.projectId == projectId).length,
-    files: files.where((i) => i.projectId == projectId).length,
+    notes: notes.where((i) => i.projectId == projectId).length,
     changes: changes.where((i) => i.projectId == projectId).length,
   );
 
@@ -309,8 +315,7 @@ extension Selectors on WorkspaceData {
     final items = [
       for (final p in activeProjects)
         RecentItem('Project', p.id, p.name, p.lastOpenedAt),
-      for (final f in files)
-        RecentItem('File', f.id, f.name, '${f.updatedAt}T00:00:00'),
+      for (final n in notes) RecentItem('Note', n.id, n.title, n.editedAt),
       for (final c in changes) RecentItem('Change', c.id, c.summary, c.at),
     ];
     return stableSorted(
@@ -325,34 +330,25 @@ extension Selectors on WorkspaceData {
       for (final t in tasks)
         if (t.requirementIds.contains(req.id)) t,
     ];
-    final linkedFiles = [
-      for (final f in files)
-        if (f.requirementIds.contains(req.id)) f,
-    ];
     final linkedChanges = [
       for (final c in changes)
         if (c.requirementIds.contains(req.id)) c,
     ];
     return RequirementLinks(
       tasks: linkedTasks,
-      files: linkedFiles,
       changes: linkedChanges,
       milestone: req.milestoneId == null
           ? null
           : milestoneById(req.milestoneId!),
       gapTask: linkedTasks.isEmpty,
-      gapFile: !linkedFiles.any(isFinalFile),
     );
   }
 
-  /// Complete means Met, verified, and not missing a task or a final file (website definition).
+  /// Complete means Met and verified; a gap is a requirement with no task (website definition).
   Coverage coverage([String? projectId]) {
     final list = requirementsIn(projectId);
     final complete = list.where((r) => r.status == 'Met' && r.verified).length;
-    final withGaps = list.where((r) {
-      final l = requirementLinks(r);
-      return l.gapTask || l.gapFile;
-    }).length;
+    final withGaps = list.where((r) => requirementLinks(r).gapTask).length;
     return Coverage(list.length, complete, withGaps);
   }
 
@@ -364,6 +360,64 @@ extension Selectors on WorkspaceData {
         OverdueItem('Milestone', m.id, m.title, m.projectId, m.due),
   ];
 
+  /* ---------- Planning ---------- */
+  /// The tasks that must still be finished first.
+  List<Task> waitingOn(Task task) => [
+    for (final id in task.prerequisiteIds)
+      if (taskById(id) case final other? when other.status != 'Done') other,
+  ];
+
+  /// Whether task [from] needs [target], directly or through other tasks.
+  bool dependsOn(String from, String target) {
+    final seen = <String>{};
+    final waiting = [from];
+    while (waiting.isNotEmpty) {
+      for (final id
+          in taskById(waiting.removeLast())?.prerequisiteIds ??
+              const <String>[]) {
+        if (id == target) return true;
+        if (seen.add(id)) waiting.add(id);
+      }
+    }
+    return false;
+  }
+
+  /// Tasks [task] may be told to wait for: same project, not itself, not picked yet, and no loop.
+  List<Task> pickable(Task task) => [
+    for (final t in tasks)
+      if (t.projectId == task.projectId &&
+          t.id != task.id &&
+          !task.prerequisiteIds.contains(t.id) &&
+          !dependsOn(t.id, task.id))
+        t,
+  ];
+
+  /// Open tasks and milestones of one project due from today on, soonest first.
+  List<UpNextItem> nextDeadlines(String projectId, [int count = 5]) {
+    final items = <UpNextItem>[
+      for (final t in tasksIn(projectId))
+        if (isOpen(t) && t.due != null && t.due!.compareTo(demoToday) >= 0)
+          UpNextItem.task(t),
+      for (final m in milestonesIn(projectId))
+        if (!m.done && m.due.compareTo(demoToday) >= 0) UpNextItem.milestone(m),
+    ];
+    return stableSorted(
+      items,
+      (a, b) => a.due.compareTo(b.due),
+    ).take(count).toList();
+  }
+
+  /// Open tasks due after the project's end date.
+  List<Task> pastEnd(Project project) => [
+    for (final t in tasks)
+      if (t.projectId == project.id &&
+          isOpen(t) &&
+          t.due != null &&
+          project.end.isNotEmpty &&
+          t.due!.compareTo(project.end) > 0)
+        t,
+  ];
+
   /* ---------- Links ---------- */
 
   /// In-app location of a record (website `recordHref`), expressed as a route path with query.
@@ -373,10 +427,8 @@ extension Selectors on WorkspaceData {
         return '/projects/$id';
       case 'Task':
         return '/tasks?select=$id';
-      case 'File':
-        final f = fileById(id);
-        if (f == null) return '/home';
-        return f.body != null ? '/library?doc=$id' : '/library?select=$id';
+      case 'Note':
+        return noteById(id) == null ? '/home' : '/notes/$id';
       case 'Requirement':
         final r = requirementById(id);
         return r == null
@@ -402,7 +454,7 @@ extension Selectors on WorkspaceData {
         'Task' => taskById(id)?.title,
         'Milestone' => milestoneById(id)?.title,
         'Requirement' => requirementById(id)?.title,
-        'File' => fileById(id)?.name,
+        'Note' => noteById(id)?.title,
         'Change' => changeById(id)?.summary,
         _ => null,
       } ??

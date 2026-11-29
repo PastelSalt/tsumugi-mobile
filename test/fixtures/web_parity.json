@@ -4,7 +4,7 @@
   "milestones": 9,
   "tasks": 15,
   "requirements": 9,
-  "files": 18,
+  "notes": 8,
   "changes": 9
  },
  "figures": {
@@ -70,9 +70,9 @@
   "Change:r1",
   "Change:r2",
   "Project:project-garden",
-  "File:a-upload",
-  "File:f-script",
-  "File:d-brief"
+  "Note:n-brief",
+  "Change:r3",
+  "Project:tsumugi-api"
  ],
  "activeProjects": [
   "project-garden",
@@ -126,42 +126,42 @@
    "tasks": 7,
    "milestones": 4,
    "requirements": 4,
-   "files": 10,
+   "notes": 3,
    "changes": 5
   },
   "tsumugi-api": {
    "tasks": 4,
    "milestones": 2,
    "requirements": 3,
-   "files": 4,
+   "notes": 2,
    "changes": 2
   },
   "color-and-memory": {
    "tasks": 3,
    "milestones": 2,
    "requirements": 2,
-   "files": 2,
+   "notes": 1,
    "changes": 2
   },
   "atlas-zine": {
    "tasks": 1,
    "milestones": 1,
    "requirements": 0,
-   "files": 2,
+   "notes": 0,
    "changes": 0
   },
   "sketchbook-sprint": {
    "tasks": 0,
    "milestones": 0,
    "requirements": 0,
-   "files": 0,
+   "notes": 0,
    "changes": 0
   },
   "field-notes-2025": {
    "tasks": 0,
    "milestones": 0,
    "requirements": 0,
-   "files": 0,
+   "notes": 0,
    "changes": 0
   }
  },
@@ -225,23 +225,23 @@
  "coverageAll": {
   "total": 9,
   "complete": 2,
-  "withGaps": 7
+  "withGaps": 2
  },
  "coverageByProject": {
   "project-garden": {
    "total": 4,
    "complete": 1,
-   "withGaps": 3
+   "withGaps": 1
   },
   "tsumugi-api": {
    "total": 3,
    "complete": 0,
-   "withGaps": 3
+   "withGaps": 1
   },
   "color-and-memory": {
    "total": 2,
    "complete": 1,
-   "withGaps": 1
+   "withGaps": 0
   },
   "atlas-zine": {
    "total": 0,
@@ -262,16 +262,11 @@
  "requirementGaps": {
   "REQ-001": {
    "gaps": {
-    "task": false,
-    "file": true
+    "task": false
    },
    "tasks": [
     "t1",
     "t14"
-   ],
-   "files": [
-    "f-script",
-    "d-brief"
    ],
    "changes": [
     "r1",
@@ -281,40 +276,29 @@
   },
   "REQ-002": {
    "gaps": {
-    "task": false,
-    "file": true
+    "task": false
    },
    "tasks": [
     "t2",
     "t3"
-   ],
-   "files": [
-    "f-script"
    ],
    "changes": [],
    "milestone": "m3"
   },
   "REQ-003": {
    "gaps": {
-    "task": true,
-    "file": true
+    "task": true
    },
    "tasks": [],
-   "files": [],
    "changes": [],
    "milestone": "m4"
   },
   "REQ-004": {
    "gaps": {
-    "task": false,
-    "file": false
+    "task": false
    },
    "tasks": [
     "t6"
-   ],
-   "files": [
-    "a-style",
-    "d-style"
    ],
    "changes": [
     "r8"
@@ -323,16 +307,12 @@
   },
   "REQ-005": {
    "gaps": {
-    "task": false,
-    "file": true
+    "task": false
    },
    "tasks": [
     "t7",
     "t8",
     "t10"
-   ],
-   "files": [
-    "d-auth"
    ],
    "changes": [
     "r4",
@@ -342,53 +322,40 @@
   },
   "REQ-006": {
    "gaps": {
-    "task": true,
-    "file": true
+    "task": true
    },
    "tasks": [],
-   "files": [],
    "changes": [],
    "milestone": "m6"
   },
   "REQ-007": {
    "gaps": {
-    "task": false,
-    "file": true
+    "task": false
    },
    "tasks": [
     "t9"
-   ],
-   "files": [
-    "a-schema",
-    "d-schema"
    ],
    "changes": [],
    "milestone": "m6"
   },
   "REQ-008": {
    "gaps": {
-    "task": false,
-    "file": false
+    "task": false
    },
    "tasks": [
     "t11",
     "t12"
-   ],
-   "files": [
-    "d-interview"
    ],
    "changes": [],
    "milestone": "m8"
   },
   "REQ-009": {
    "gaps": {
-    "task": false,
-    "file": true
+    "task": false
    },
    "tasks": [
     "t13"
    ],
-   "files": [],
    "changes": [
     "r5"
    ],
@@ -438,31 +405,10 @@
   "Task:t4",
   "Milestone:m3"
  ],
- "isFinalFile": {
-  "a-notes": false,
-  "a-cover": false,
-  "a-style": true,
-  "a-moodboard": false,
-  "a-theme": false,
-  "a-teaser": false,
-  "a-upload": false,
-  "a-schema": false,
-  "a-repo": false,
-  "a-survey": false,
-  "a-export": true,
-  "f-script": false,
-  "d-brief": false,
-  "d-style": true,
-  "d-auth": false,
-  "d-schema": false,
-  "d-interview": true,
-  "d-release": true
- },
  "recordHref": {
   "project": "/projects/project-garden",
   "task": "/tasks?select=t1",
-  "docFile": "/library?doc=d-brief",
-  "plainFile": "/library?select=a-cover",
+  "note": "/notes?note=n-brief",
   "requirement": "/projects/project-garden?view=specs&select=REQ-001",
   "milestone": "/projects/project-garden?view=work&select=m1",
   "change": "/projects/project-garden?view=history&select=r1"

@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-const web = resolve('..', 'CTINASSL_Activity', 'client')
+const web = resolve('..', 'tsumugi-webapp', 'client')
 const require = createRequire(join(web, 'package.json'))
 const { rolldown } = require('rolldown')
 const data = join(web, 'src', 'pages', 'workspace', 'data')
@@ -36,7 +36,7 @@ const { fx, sel, storeData, parseQuickAdd, templates } = await import(pathToFile
 
 const fixtures = {
   workspace: fx.workspace, projects: fx.projects, milestones: fx.milestones, tasks: fx.tasks,
-  requirements: fx.requirements, files: fx.files, changes: fx.changes, templates,
+  requirements: fx.requirements, notes: fx.notes, changes: fx.changes, templates,
 }
 mkdirSync('assets/data', { recursive: true })
 writeFileSync('assets/data/fixtures.json', JSON.stringify(fixtures, null, 1))
@@ -62,11 +62,10 @@ const parity = {
   milestoneProgress: Object.fromEntries(d.milestones.map((m) => [m.id, sel.milestoneProgress(m.id)])),
   coverageAll: sel.coverage('all'),
   coverageByProject: Object.fromEntries(projectIds.map((id) => [id, sel.coverage(id)])),
-  requirementGaps: Object.fromEntries(d.requirements.map((r) => { const l = sel.requirementLinks(r); return [r.id, { gaps: l.gaps, tasks: ids(l.tasks), files: ids(l.files), changes: ids(l.changes), milestone: l.milestone?.id ?? null }] })),
+  requirementGaps: Object.fromEntries(d.requirements.map((r) => { const l = sel.requirementLinks(r); return [r.id, { gaps: l.gaps, tasks: ids(l.tasks), changes: ids(l.changes), milestone: l.milestone?.id ?? null }] })),
   criteria: Object.fromEntries(d.requirements.map((r) => [r.id, sel.criteriaProgress(r)])),
   overdue: sel.overdueRecords().map((o) => `${o.type}:${o.record.id}`),
-  isFinalFile: Object.fromEntries(d.files.map((f) => [f.id, sel.isFinalFile(f)])),
-  recordHref: { project: sel.recordHref('Project', 'project-garden'), task: sel.recordHref('Task', 't1'), docFile: sel.recordHref('File', 'd-brief'), plainFile: sel.recordHref('File', 'a-cover'), requirement: sel.recordHref('Requirement', 'REQ-001'), milestone: sel.recordHref('Milestone', 'm1'), change: sel.recordHref('Change', 'r1') },
+  recordHref: { project: sel.recordHref('Project', 'project-garden'), task: sel.recordHref('Task', 't1'), note: sel.recordHref('Note', 'n-brief'), requirement: sel.recordHref('Requirement', 'REQ-001'), milestone: sel.recordHref('Milestone', 'm1'), change: sel.recordHref('Change', 'r1') },
   parse: [
     'Proof chapter one #garden tomorrow !',
     'Write notes today',

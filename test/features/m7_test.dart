@@ -61,7 +61,10 @@ void main() {
 
     test('the links add no permissions beyond INTERNET', () {
       expect(
-        RegExp(r'uses-permission[^>]*android:name="([^"]+)"').allMatches(manifest).map((m) => m.group(1)).toList(),
+        RegExp(r'uses-permission[^>]*android:name="([^"]+)"')
+            .allMatches(manifest)
+            .map((m) => m.group(1))
+            .toList(),
         ['android.permission.INTERNET'],
       );
     });

@@ -5,20 +5,24 @@ import 'package:tsumugi_mobile/core/net/session_cookie_store.dart';
 import '../../support/fake_api.dart';
 
 void main() {
-  test('unwraps the data envelope and returns meta for paginated lists', () async {
-    final server = FakeAdapter(
-      (o) => Reply(200, {
-        'data': [
-          {'id': 'a'},
-        ],
-        'meta': {'nextCursor': 'x', 'hasMore': true},
-      }),
-    );
-    final res = await fakeClient(server).get('/page/tasks', query: {'limit': 1});
-    expect(res.list.single['id'], 'a');
-    expect((res.meta as Map)['hasMore'], true);
-    expect(server.requests.single.queryParameters['limit'], 1);
-  });
+  test(
+    'unwraps the data envelope and returns meta for paginated lists',
+    () async {
+      final server = FakeAdapter(
+        (o) => Reply(200, {
+          'data': [
+            {'id': 'a'},
+          ],
+          'meta': {'nextCursor': 'x', 'hasMore': true},
+        }),
+      );
+      final res = await fakeClient(server)
+          .get('/page/tasks', query: {'limit': 1});
+      expect(res.list.single['id'], 'a');
+      expect((res.meta as Map)['hasMore'], true);
+      expect(server.requests.single.queryParameters['limit'], 1);
+    },
+  );
 
   test('keeps the session cookie, sends it back, and forgets it when the server clears it', () async {
     final store = InMemoryCookieStore();
@@ -33,9 +37,16 @@ void main() {
     });
     final client = fakeClient(server, cookies: store);
 
-    await client.post('/auth/login', body: {'email': 'a@b.co', 'password': 'x'});
+    await client.post(
+      '/auth/login',
+      body: {'email': 'a@b.co', 'password': 'x'},
+    );
     expect(await store.read(), 'tok1');
-    expect(server.requests.first.headers['cookie'], isNull, reason: 'no cookie before sign-in');
+    expect(
+      server.requests.first.headers['cookie'],
+      isNull,
+      reason: 'no cookie before sign-in',
+    );
 
     await client.get('/me');
     expect(server.requests.last.headers['cookie'], 'tsumugi_sid=tok1');
@@ -69,7 +80,11 @@ void main() {
           'validation_failed',
           'Some fields need attention.',
           details: [
-            {'path': 'password', 'code': 'weak_password', 'message': 'Use at least 12 characters.'},
+            {
+              'path': 'password',
+              'code': 'weak_password',
+              'message': 'Use at least 12 characters.',
+            },
           ],
         ),
       ),
@@ -80,7 +95,11 @@ void main() {
         isA<ApiError>()
             .having((e) => e.status, 'status', 400)
             .having((e) => e.code, 'code', 'validation_failed')
-            .having((e) => e.fieldMessage('password'), 'password', 'Use at least 12 characters.'),
+            .having(
+              (e) => e.fieldMessage('password'),
+              'password',
+              'Use at least 12 characters.',
+            ),
       ),
     );
   });
@@ -107,7 +126,13 @@ void main() {
   test('wrong credentials are not treated as a signed-out session', () async {
     var ended = 0;
     final client = fakeClient(
-      FakeAdapter((o) => Reply.error(401, 'auth.invalid_credentials', 'Email or password not recognized.')),
+      FakeAdapter(
+        (o) => Reply.error(
+          401,
+          'auth.invalid_credentials',
+          'Email or password not recognized.',
+        ),
+      ),
     )..onUnauthenticated = () => ended++;
     await expectLater(client.post('/auth/login'), throwsA(isA<ApiError>()));
     expect(ended, 0);

@@ -1,5 +1,5 @@
-// M6 of docs/PLAN-MOBILE-UI.md: the project page with a collapsing header and pinned tabs, the reader
-// (progress, text size, outline sheet, line numbers) and settings that apply at once.
+// M6 of docs/PLAN-MOBILE-UI.md: the project page with a collapsing header and pinned tabs, and settings
+// that apply at once. (The document reader it covered became the note screen: test/features/notes_test.dart.)
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -76,62 +76,6 @@ void main() {
     testWidgets('an unknown project says so', (tester) async {
       await _app(tester, '/projects/nope');
       expect(find.textContaining('couldn’t find that project'), findsOneWidget);
-    });
-  });
-
-  group('Reader', () {
-    testWidgets('shows reading progress that grows as you scroll', (
-      tester,
-    ) async {
-      await _app(tester, '/library/doc/d-brief');
-      double progress() => tester
-          .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))
-          .value!;
-      expect(progress(), 0);
-      await tester.drag(find.byType(ListView).first, const Offset(0, -600));
-      await tester.pumpAndSettle();
-      expect(progress(), greaterThan(0));
-    });
-
-    testWidgets('the Outline button opens a sheet and jumps to a section', (
-      tester,
-    ) async {
-      await _app(tester, '/library/doc/d-brief');
-      await tester.tap(find.text('Outline'));
-      await tester.pumpAndSettle();
-      expect(find.text('On this page'), findsOneWidget);
-      await tester.tap(find.text('Open questions').last);
-      await tester.pumpAndSettle();
-      expect(find.text('On this page'), findsNothing);
-      expect(find.text('Open questions').hitTestable(), findsWidgets);
-    });
-
-    testWidgets('A+ and A- change the document text size', (tester) async {
-      await _app(tester, '/library/doc/d-brief');
-      double h() => tester.getSize(find.text('Overview').last).height;
-      final before = h();
-      await tester.tap(find.byTooltip('Larger text'));
-      await tester.pumpAndSettle();
-      expect(h(), greaterThan(before));
-      await tester.tap(find.byTooltip('Smaller text'));
-      await tester.tap(find.byTooltip('Smaller text'));
-      await tester.pumpAndSettle();
-      expect(h(), lessThan(before));
-    });
-
-    testWidgets('Source mode shows line numbers in monospace', (tester) async {
-      await _app(tester, '/library/doc/d-brief');
-      await tester.tap(find.text('Source'));
-      await tester.pumpAndSettle();
-      expect(find.text('Outline'), findsNothing);
-      expect(
-        find.textContaining('1\n2\n3', findRichText: true),
-        findsOneWidget,
-      );
-      expect(
-        find.textContaining('# Opening brief', findRichText: true),
-        findsOneWidget,
-      );
     });
   });
 }

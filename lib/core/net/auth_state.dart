@@ -129,7 +129,9 @@ class AuthNotifier extends Notifier<AuthState> {
     // "Today" and "overdue" depend on the account's time zone; a brand-new account has the UTC placeholder.
     var account = user;
     final zone = await _deviceZone();
-    if (zone != null && user.preferences['timeZone'] == 'UTC' && zone != 'UTC') {
+    if (zone != null &&
+        user.preferences['timeZone'] == 'UTC' &&
+        zone != 'UTC') {
       try {
         account = AccountUser.fromJson(
           (await _api.patch(

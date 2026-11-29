@@ -263,6 +263,7 @@
    "status": "Doing",
    "priority": "high",
    "due": "2026-11-12",
+   "start": "2026-11-09",
    "blocked": false,
    "subtasks": [
     {
@@ -274,11 +275,22 @@
      "done": false
     }
    ],
+   "prerequisiteIds": [],
+   "updates": [
+    {
+     "id": "u2",
+     "at": "2026-11-11T18:05:00",
+     "body": "Two tone issues left in scene two."
+    },
+    {
+     "id": "u1",
+     "at": "2026-11-09T09:30:00",
+     "body": "Started reading the notes."
+    }
+   ],
+   "link": "https://github.com/PastelSalt/tsumugi-webapp",
    "requirementIds": [
     "REQ-001"
-   ],
-   "fileIds": [
-    "a-notes"
    ],
    "changeIds": [
     "r3"
@@ -293,12 +305,17 @@
    "status": "To do",
    "priority": "high",
    "due": "2026-11-13",
+   "start": "2026-11-12",
    "blocked": false,
    "subtasks": [],
+   "prerequisiteIds": [
+    "t3"
+   ],
+   "updates": [],
+   "link": "",
    "requirementIds": [
     "REQ-002"
    ],
-   "fileIds": [],
    "changeIds": []
   },
   {
@@ -310,6 +327,7 @@
    "status": "Doing",
    "priority": "high",
    "due": "2026-11-09",
+   "start": "2026-11-02",
    "blocked": false,
    "subtasks": [
     {
@@ -329,10 +347,12 @@
      "done": false
     }
    ],
+   "prerequisiteIds": [],
+   "updates": [],
+   "link": "",
    "requirementIds": [
     "REQ-002"
    ],
-   "fileIds": [],
    "changeIds": []
   },
   {
@@ -344,12 +364,13 @@
    "status": "Doing",
    "priority": "normal",
    "due": "2026-11-11",
+   "start": "2026-11-05",
    "blocked": false,
    "subtasks": [],
+   "prerequisiteIds": [],
+   "updates": [],
+   "link": "",
    "requirementIds": [],
-   "fileIds": [
-    "a-moodboard"
-   ],
    "changeIds": []
   },
   {
@@ -361,10 +382,13 @@
    "status": "To do",
    "priority": "normal",
    "due": null,
+   "start": null,
    "blocked": false,
    "subtasks": [],
+   "prerequisiteIds": [],
+   "updates": [],
+   "link": "",
    "requirementIds": [],
-   "fileIds": [],
    "changeIds": []
   },
   {
@@ -376,13 +400,14 @@
    "status": "Done",
    "priority": "high",
    "due": "2026-10-15",
+   "start": "2026-10-05",
    "blocked": false,
    "subtasks": [],
+   "prerequisiteIds": [],
+   "updates": [],
+   "link": "",
    "requirementIds": [
     "REQ-004"
-   ],
-   "fileIds": [
-    "a-style"
    ],
    "changeIds": [
     "r8"
@@ -397,12 +422,18 @@
    "status": "To do",
    "priority": "normal",
    "due": "2026-11-18",
+   "start": "2026-11-13",
    "blocked": false,
    "subtasks": [],
+   "prerequisiteIds": [
+    "t1",
+    "t2"
+   ],
+   "updates": [],
+   "link": "",
    "requirementIds": [
     "REQ-001"
    ],
-   "fileIds": [],
    "changeIds": [
     "r2"
    ]
@@ -416,6 +447,7 @@
    "status": "Doing",
    "priority": "high",
    "due": "2026-11-16",
+   "start": "2026-11-06",
    "blocked": true,
    "subtasks": [
     {
@@ -427,10 +459,12 @@
      "done": false
     }
    ],
+   "prerequisiteIds": [],
+   "updates": [],
+   "link": "",
    "requirementIds": [
     "REQ-005"
    ],
-   "fileIds": [],
    "changeIds": []
   },
   {
@@ -442,12 +476,15 @@
    "status": "To do",
    "priority": "high",
    "due": "2026-11-14",
+   "start": "2026-11-09",
    "blocked": false,
    "subtasks": [],
+   "prerequisiteIds": [],
+   "updates": [],
+   "link": "",
    "requirementIds": [
     "REQ-005"
    ],
-   "fileIds": [],
    "changeIds": [
     "r4"
    ]
@@ -461,12 +498,17 @@
    "status": "Doing",
    "priority": "normal",
    "due": "2026-11-18",
+   "start": "2026-11-10",
    "blocked": false,
    "subtasks": [],
+   "prerequisiteIds": [
+    "t8"
+   ],
+   "updates": [],
+   "link": "",
    "requirementIds": [
     "REQ-005"
    ],
-   "fileIds": [],
    "changeIds": [
     "r7"
    ]
@@ -480,13 +522,16 @@
    "status": "To do",
    "priority": "normal",
    "due": "2026-11-25",
+   "start": "2026-11-20",
    "blocked": false,
    "subtasks": [],
+   "prerequisiteIds": [
+    "t8"
+   ],
+   "updates": [],
+   "link": "",
    "requirementIds": [
     "REQ-007"
-   ],
-   "fileIds": [
-    "a-schema"
    ],
    "changeIds": []
   },
@@ -499,6 +544,7 @@
    "status": "Doing",
    "priority": "normal",
    "due": "2026-11-20",
+   "start": "2026-11-02",
    "blocked": false,
    "subtasks": [
     {
@@ -510,10 +556,12 @@
      "done": false
     }
    ],
+   "prerequisiteIds": [],
+   "updates": [],
+   "link": "",
    "requirementIds": [
     "REQ-008"
    ],
-   "fileIds": [],
    "changeIds": []
   },
   {
@@ -525,13 +573,14 @@
    "status": "Done",
    "priority": "normal",
    "due": "2026-11-05",
+   "start": "2026-11-01",
    "blocked": false,
    "subtasks": [],
+   "prerequisiteIds": [],
+   "updates": [],
+   "link": "",
    "requirementIds": [
     "REQ-008"
-   ],
-   "fileIds": [
-    "a-survey"
    ],
    "changeIds": []
   },
@@ -544,12 +593,17 @@
    "status": "To do",
    "priority": "normal",
    "due": "2026-11-22",
+   "start": "2026-11-16",
    "blocked": true,
    "subtasks": [],
+   "prerequisiteIds": [
+    "t11"
+   ],
+   "updates": [],
+   "link": "",
    "requirementIds": [
     "REQ-009"
    ],
-   "fileIds": [],
    "changeIds": [
     "r5"
    ]
@@ -563,12 +617,13 @@
    "status": "Done",
    "priority": "normal",
    "due": "2026-10-01",
+   "start": "2026-09-20",
    "blocked": false,
    "subtasks": [],
+   "prerequisiteIds": [],
+   "updates": [],
+   "link": "",
    "requirementIds": [],
-   "fileIds": [
-    "a-export"
-   ],
    "changeIds": []
   }
  ],
@@ -741,361 +796,116 @@
    ]
   }
  ],
- "files": [
+ "notes": [
   {
-   "id": "a-notes",
+   "id": "n-brief",
    "projectId": "project-garden",
-   "name": "opening-scene-notes.md",
-   "kind": "document",
-   "ext": "md",
-   "bytes": 18400,
-   "tags": [
-    "notes",
-    "chapter one"
-   ],
-   "updatedAt": "2026-11-11",
-   "description": "Working notes for the opening scene.",
-   "requirementIds": [],
-   "taskIds": [
-    "t1"
-   ],
-   "milestoneId": null
-  },
-  {
-   "id": "a-cover",
-   "projectId": "project-garden",
-   "name": "cover-art-v2.png",
-   "kind": "image",
-   "ext": "png",
-   "bytes": 2480000,
-   "tags": [
-    "cover",
-    "art"
-   ],
-   "updatedAt": "2026-11-09",
-   "description": "Second pass of the cover illustration.",
-   "requirementIds": [],
-   "taskIds": [],
-   "milestoneId": null
-  },
-  {
-   "id": "a-style",
-   "projectId": "project-garden",
-   "name": "style-guide.pdf",
-   "kind": "document",
-   "ext": "pdf",
-   "bytes": 5300000,
-   "tags": [
-    "style"
-   ],
-   "updatedAt": "2026-10-15",
-   "description": "Approved visual and writing style guide.",
-   "requirementIds": [
-    "REQ-004"
-   ],
-   "taskIds": [
-    "t6"
-   ],
-   "milestoneId": null,
-   "isFinal": true
-  },
-  {
-   "id": "a-moodboard",
-   "projectId": "project-garden",
-   "name": "moodboard.jpg",
-   "kind": "image",
-   "ext": "jpg",
-   "bytes": 3100000,
-   "tags": [
-    "reference"
-   ],
-   "updatedAt": "2026-11-11",
-   "description": "Mood references for the main cast.",
-   "requirementIds": [],
-   "taskIds": [
-    "t4"
-   ],
-   "milestoneId": null
-  },
-  {
-   "id": "a-theme",
-   "projectId": "project-garden",
-   "name": "theme-sketch.wav",
-   "kind": "media",
-   "ext": "wav",
-   "bytes": 8900000,
-   "tags": [
-    "music"
-   ],
-   "updatedAt": "2026-11-02",
-   "description": "Rough sketch of the main theme.",
-   "requirementIds": [],
-   "taskIds": [],
-   "milestoneId": null
-  },
-  {
-   "id": "a-teaser",
-   "projectId": "project-garden",
-   "name": "teaser-cut.mp4",
-   "kind": "media",
-   "ext": "mp4",
-   "bytes": 48000000,
-   "tags": [
-    "teaser"
-   ],
-   "updatedAt": "2026-11-03",
-   "description": "Unreleased teaser cut.",
-   "requirementIds": [],
-   "taskIds": [],
-   "milestoneId": null
-  },
-  {
-   "id": "a-upload",
-   "projectId": "project-garden",
-   "name": "chapter-one-draft.docx",
-   "kind": "document",
-   "ext": "docx",
-   "bytes": 220000,
-   "tags": [
-    "draft"
-   ],
-   "updatedAt": "2026-11-12",
-   "description": "Draft export being added to the library.",
-   "requirementIds": [],
-   "taskIds": [],
-   "milestoneId": null,
-   "progress": 62
-  },
-  {
-   "id": "a-schema",
-   "projectId": "tsumugi-api",
-   "name": "schema-draft.xlsx",
-   "kind": "data",
-   "ext": "xlsx",
-   "bytes": 96000,
-   "tags": [
-    "schema"
-   ],
-   "updatedAt": "2026-11-08",
-   "description": "Spreadsheet sketch of the projects schema.",
-   "requirementIds": [
-    "REQ-007"
-   ],
-   "taskIds": [
-    "t9"
-   ],
-   "milestoneId": null
-  },
-  {
-   "id": "a-repo",
-   "projectId": "tsumugi-api",
-   "name": "tsumugi-api repository",
-   "kind": "link",
-   "ext": "link",
-   "bytes": 0,
-   "tags": [
-    "code"
-   ],
-   "updatedAt": "2026-11-06",
-   "description": "Source repository for the API.",
-   "requirementIds": [],
-   "taskIds": [],
-   "milestoneId": null,
-   "host": "github.com"
-  },
-  {
-   "id": "a-survey",
-   "projectId": "color-and-memory",
-   "name": "survey-responses.csv",
-   "kind": "data",
-   "ext": "csv",
-   "bytes": 410000,
-   "tags": [
-    "survey",
-    "data"
-   ],
-   "updatedAt": "2026-10-20",
-   "description": "Pilot survey responses.",
-   "requirementIds": [],
-   "taskIds": [
-    "t12"
-   ],
-   "milestoneId": null
-  },
-  {
-   "id": "a-export",
-   "projectId": "atlas-zine",
-   "name": "atlas-final.pdf",
-   "kind": "document",
-   "ext": "pdf",
-   "bytes": 12000000,
-   "tags": [
-    "print"
-   ],
-   "updatedAt": "2026-09-29",
-   "description": "Final print-ready export.",
-   "requirementIds": [],
-   "taskIds": [
-    "t15"
-   ],
-   "milestoneId": null,
-   "isFinal": true
-  },
-  {
-   "id": "f-script",
-   "projectId": "project-garden",
-   "name": "Chapter one script",
-   "kind": "document",
-   "ext": "md",
-   "bytes": 9200,
-   "tags": [
-    "script"
-   ],
-   "updatedAt": "2026-11-12",
-   "description": "The chapter one script, in progress.",
-   "requirementIds": [
-    "REQ-001",
-    "REQ-002"
-   ],
-   "taskIds": [],
-   "milestoneId": "m1",
-   "status": "Draft",
-   "version": 1,
-   "body": "# Chapter one script\n\n## Scene one\nThe garden gate is open. Someone has been here before.\n\n## Scene two\nA quiet conversation that sets the tone."
-  },
-  {
-   "id": "d-brief",
-   "projectId": "project-garden",
-   "name": "Opening brief",
-   "kind": "document",
-   "ext": "md",
-   "bytes": 4800,
+   "title": "Opening brief",
+   "body": "## Overview\nThe opening chapter introduces the world and its main character. It must feel welcoming without explaining everything.\n\n## Goals\n- Establish tone and setting in the first page\n- Introduce the protagonist through action\n- End on a **clear hook** into chapter two\n\n## Open questions\n1. Should the narrator be named?\n2. How much backstory belongs in the first scene?\n\n> Review date: 13 November.",
    "tags": [
     "brief"
    ],
+   "pinned": true,
+   "revision": 1,
+   "createdAt": "2026-11-12",
    "updatedAt": "2026-11-12",
-   "description": "Scope and goals for the opening chapter.",
-   "requirementIds": [
-    "REQ-001"
-   ],
-   "taskIds": [
-    "t1"
-   ],
-   "milestoneId": "m1",
-   "status": "Draft",
-   "version": 4,
-   "body": "# Opening brief\n\n## Overview\nThe opening chapter introduces the world and its main character. It must feel welcoming without explaining everything.\n\n## Goals\n- Establish tone and setting in the first page\n- Introduce the protagonist through action\n- End on a **clear hook** into chapter two\n\n## Scope\nThis brief covers chapter one only. Later chapters get their own briefs.\n\n## Open questions\n1. Should the narrator be named?\n2. How much backstory belongs in the first scene?\n\n> Review date: 13 November."
+   "editedAt": "2026-11-12T09:00:00"
   },
   {
-   "id": "d-style",
-   "projectId": "project-garden",
-   "name": "Style guide",
-   "kind": "document",
-   "ext": "md",
-   "bytes": 3100,
+   "id": "n-ideas",
+   "projectId": null,
+   "title": "Ideas for later",
+   "body": "- A short story about the garden gate\n- Try a two-color palette\n- Reading: https://developer.mozilla.org/",
    "tags": [
-    "style"
+    "ideas"
    ],
-   "updatedAt": "2026-10-15",
-   "description": "Voice, visual rules, and naming.",
-   "requirementIds": [
-    "REQ-004"
-   ],
-   "taskIds": [
-    "t6"
-   ],
-   "milestoneId": "m2",
-   "status": "Final",
-   "version": 2,
-   "body": "# Style guide\n\n## Voice\nWarm, concrete, and a little playful. Prefer short sentences.\n\n## Visual rules\n- Solid colors, no gradients\n- One accent color per scene\n- Characters are always outlined\n\n## Naming\nUse the spelling in the character bible. When unsure, decide once and note it here."
+   "pinned": false,
+   "revision": 1,
+   "createdAt": "2026-11-11",
+   "updatedAt": "2026-11-11",
+   "editedAt": "2026-11-11T09:00:00"
   },
   {
-   "id": "d-auth",
+   "id": "n-script",
+   "projectId": "project-garden",
+   "title": "Chapter one script",
+   "body": "## Scene one\nThe garden gate is open. Someone has been here before.\n\n## Scene two\nA quiet conversation that sets the tone.",
+   "tags": [
+    "script"
+   ],
+   "pinned": false,
+   "revision": 1,
+   "createdAt": "2026-11-10",
+   "updatedAt": "2026-11-10",
+   "editedAt": "2026-11-10T09:00:00"
+  },
+  {
+   "id": "n-auth",
    "projectId": "tsumugi-api",
-   "name": "Auth design notes",
-   "kind": "document",
-   "ext": "md",
-   "bytes": 2900,
+   "title": "Auth design notes",
+   "body": "## Decision\nUse server-side sessions with secure cookies.\n\n## Why\n- Simple revocation\n- No tokens stored in the browser\n\n## Alternatives\n1. Short-lived tokens with refresh\n2. Third-party sign-in only",
    "tags": [
     "decision"
    ],
+   "pinned": false,
+   "revision": 1,
+   "createdAt": "2026-11-11",
    "updatedAt": "2026-11-11",
-   "description": "Session strategy decision record.",
-   "requirementIds": [
-    "REQ-005"
-   ],
-   "taskIds": [
-    "t8"
-   ],
-   "milestoneId": "m5",
-   "status": "Draft",
-   "version": 2,
-   "body": "# Auth design notes\n\n## Decision\nUse server-side sessions with secure cookies.\n\n## Why\n- Simple revocation\n- No tokens stored in the browser\n- Works with the planned backend\n\n## Consequences\nThe client must send cookies with every request, and CSRF protection is required.\n\n## Alternatives\n1. Short-lived tokens with refresh\n2. Third-party sign-in only"
+   "editedAt": "2026-11-11T09:00:00"
   },
   {
-   "id": "d-schema",
+   "id": "n-schema",
    "projectId": "tsumugi-api",
-   "name": "API schema outline",
-   "kind": "document",
-   "ext": "md",
-   "bytes": 1800,
+   "title": "API schema outline",
+   "body": "## Collections\n- projects\n- milestones\n- tasks\n- requirements\n\n## Relationships\nEvery record stores its project ID.",
    "tags": [
     "spec"
    ],
+   "pinned": false,
+   "revision": 1,
+   "createdAt": "2026-11-08",
    "updatedAt": "2026-11-08",
-   "description": "Collections and relationships.",
-   "requirementIds": [
-    "REQ-007"
-   ],
-   "taskIds": [
-    "t9"
-   ],
-   "milestoneId": "m6",
-   "status": "Draft",
-   "version": 1,
-   "body": "# API schema outline\n\n## Collections\n- projects\n- milestones\n- tasks\n- requirements\n\n## Relationships\nEvery record stores its project ID. Links between records use IDs, not free text."
+   "editedAt": "2026-11-08T09:00:00"
   },
   {
-   "id": "d-interview",
+   "id": "n-week",
+   "projectId": null,
+   "title": "This week",
+   "body": "- Call the printer on Friday\n- Back up the sketchbook\n- Rest on Sunday",
+   "tags": [],
+   "pinned": false,
+   "revision": 1,
+   "createdAt": "2026-11-09",
+   "updatedAt": "2026-11-09",
+   "editedAt": "2026-11-09T09:00:00"
+  },
+  {
+   "id": "n-interview",
    "projectId": "color-and-memory",
-   "name": "Interview protocol",
-   "kind": "document",
-   "ext": "md",
-   "bytes": 2400,
+   "title": "Interview protocol",
+   "body": "## Before the session\n1. Confirm consent\n2. Explain that the session is recorded\n\n## Questions\n- What color do you remember from that day?\n- What did it feel like?",
    "tags": [
     "research"
    ],
+   "pinned": false,
+   "revision": 1,
+   "createdAt": "2026-10-30",
    "updatedAt": "2026-10-30",
-   "description": "Protocol and consent process.",
-   "requirementIds": [
-    "REQ-008"
-   ],
-   "taskIds": [
-    "t11"
-   ],
-   "milestoneId": "m7",
-   "status": "Final",
-   "version": 3,
-   "body": "# Interview protocol\n\n## Before the session\n1. Confirm consent\n2. Explain that the session is recorded\n\n## Questions\n- What color do you remember from that day?\n- What did it feel like?\n\n## After the session\nSend the transcript to the participant within a week."
+   "editedAt": "2026-10-30T09:00:00"
   },
   {
-   "id": "d-release",
-   "projectId": "atlas-zine",
-   "name": "Release notes: Atlas Zine 1.0",
-   "kind": "document",
-   "ext": "md",
-   "bytes": 900,
+   "id": "n-style",
+   "projectId": "project-garden",
+   "title": "Style guide",
+   "body": "## Voice\nWarm, concrete, and a little playful. Prefer short sentences.\n\n## Visual rules\n- Solid colors, no gradients\n- One accent color per scene\n\n## Naming\nUse the spelling in the character bible.",
    "tags": [
-    "release"
+    "style"
    ],
-   "updatedAt": "2026-10-01",
-   "description": "What shipped in the first edition.",
-   "requirementIds": [],
-   "taskIds": [],
-   "milestoneId": null,
-   "status": "Final",
-   "version": 1,
-   "body": "# Atlas Zine 1.0\n\n## Included\n- 24 pages of map illustrations\n- A short afterword\n\n## Print details\nRisograph, two colors, 150 copies."
+   "pinned": false,
+   "revision": 1,
+   "createdAt": "2026-10-15",
+   "updatedAt": "2026-10-15",
+   "editedAt": "2026-10-15T09:00:00"
   }
  ],
  "changes": [
@@ -1103,55 +913,15 @@
    "id": "r1",
    "projectId": "project-garden",
    "at": "2026-11-12T10:42:00",
-   "summary": "Updated scope and goals in the Opening brief",
-   "recordType": "File",
-   "recordId": "d-brief",
+   "summary": "Rewrote what the opening scene must do",
+   "recordType": "Requirement",
+   "recordId": "REQ-001",
    "reviewed": false,
    "requirementIds": [
     "REQ-001"
    ],
    "taskIds": [
     "t1"
-   ],
-   "fromVersion": 3,
-   "toVersion": 4,
-   "diff": [
-    {
-     "mark": "=",
-     "text": "# Opening brief"
-    },
-    {
-     "mark": "=",
-     "text": "## Goals"
-    },
-    {
-     "mark": "-",
-     "text": "- Establish tone in the first scene"
-    },
-    {
-     "mark": "+",
-     "text": "- Establish tone and setting in the first page"
-    },
-    {
-     "mark": "+",
-     "text": "- Introduce the protagonist through action"
-    },
-    {
-     "mark": "=",
-     "text": "- End on a clear hook into chapter two"
-    },
-    {
-     "mark": "=",
-     "text": "## Scope"
-    },
-    {
-     "mark": "-",
-     "text": "This brief covers chapters one and two."
-    },
-    {
-     "mark": "+",
-     "text": "This brief covers chapter one only."
-    }
    ]
   },
   {
@@ -1172,10 +942,10 @@
   {
    "id": "r3",
    "projectId": "project-garden",
-   "at": "2026-11-11T16:30:00",
-   "summary": "Replaced the opening scene notes",
-   "recordType": "File",
-   "recordId": "a-notes",
+   "at": "2026-11-11T18:05:00",
+   "summary": "Added a progress update to “Review opening scene notes”",
+   "recordType": "Task",
+   "recordId": "t1",
    "reviewed": true,
    "requirementIds": [],
    "taskIds": [
@@ -1186,47 +956,15 @@
    "id": "r4",
    "projectId": "tsumugi-api",
    "at": "2026-11-11T11:05:00",
-   "summary": "Rewrote the session strategy section",
-   "recordType": "File",
-   "recordId": "d-auth",
+   "summary": "Started “Choose session strategy” again",
+   "recordType": "Task",
+   "recordId": "t8",
    "reviewed": false,
    "requirementIds": [
     "REQ-005"
    ],
    "taskIds": [
     "t8"
-   ],
-   "fromVersion": 1,
-   "toVersion": 2,
-   "diff": [
-    {
-     "mark": "=",
-     "text": "# Auth design notes"
-    },
-    {
-     "mark": "=",
-     "text": "## Decision"
-    },
-    {
-     "mark": "-",
-     "text": "Use short-lived tokens stored in the browser."
-    },
-    {
-     "mark": "+",
-     "text": "Use server-side sessions with secure cookies."
-    },
-    {
-     "mark": "=",
-     "text": "## Why"
-    },
-    {
-     "mark": "+",
-     "text": "- Simple revocation"
-    },
-    {
-     "mark": "+",
-     "text": "- No tokens stored in the browser"
-    }
    ]
   },
   {
@@ -1248,9 +986,9 @@
    "id": "r6",
    "projectId": "project-garden",
    "at": "2026-11-09T09:00:00",
-   "summary": "Uploaded cover art v2",
-   "recordType": "File",
-   "recordId": "a-cover",
+   "summary": "Updated the milestone “Character bible”",
+   "recordType": "Milestone",
+   "recordId": "m3",
    "reviewed": true,
    "requirementIds": [],
    "taskIds": []
@@ -1259,35 +997,15 @@
    "id": "r7",
    "projectId": "tsumugi-api",
    "at": "2026-11-06T17:45:00",
-   "summary": "Added a threat model outline",
-   "recordType": "File",
-   "recordId": "d-auth",
+   "summary": "Added the task “Write auth threat notes”",
+   "recordType": "Task",
+   "recordId": "t10",
    "reviewed": true,
    "requirementIds": [
     "REQ-005"
    ],
    "taskIds": [
     "t10"
-   ],
-   "fromVersion": 0,
-   "toVersion": 1,
-   "diff": [
-    {
-     "mark": "+",
-     "text": "# Auth design notes"
-    },
-    {
-     "mark": "+",
-     "text": "## Threats"
-    },
-    {
-     "mark": "+",
-     "text": "- Credential stuffing"
-    },
-    {
-     "mark": "+",
-     "text": "- Session theft"
-    }
    ]
   },
   {
@@ -1309,12 +1027,14 @@
    "id": "r9",
    "projectId": "color-and-memory",
    "at": "2026-10-20T13:00:00",
-   "summary": "Updated the survey export",
-   "recordType": "File",
-   "recordId": "a-survey",
+   "summary": "Marked “Prepare consent forms” done",
+   "recordType": "Task",
+   "recordId": "t12",
    "reviewed": false,
    "requirementIds": [],
-   "taskIds": []
+   "taskIds": [
+    "t12"
+   ]
   }
  ],
  "templates": [

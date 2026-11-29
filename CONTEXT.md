@@ -2,22 +2,26 @@
 
 > Portable handoff for continuing work on another device or with another agent.
 >
-> **Last updated:** 2026-11-16
+> **Last updated:** 2026-11-29
 
 ## How to resume
 
-The app is a complete frontend-only Flutter port of the website demo in `../CTINASSL_Activity/client` (the Tsumugi "individual workspace"). Read this file, then [`CODEMAP.md`](CODEMAP.md) for the file index and the newest entries of [`LOG.md`](LOG.md) for what changed last. The plan, decisions and the website analysis are in [`docs/PLAN-FLUTTER-MOBILE.md`](docs/PLAN-FLUTTER-MOBILE.md). A second plan, [`docs/PLAN-MOBILE-UI.md`](docs/PLAN-MOBILE-UI.md), proposes moving the UI away from web-style layout toward mobile-native patterns; M1 to M8 are done (see the status line under each phase for what was left out). Nothing is committed or pushed unless the owner asks.
+The app is a complete frontend-only Flutter port of the website demo in `../tsumugi-webapp/client` (the Tsumugi "individual workspace"). Read this file, then [`CODEMAP.md`](CODEMAP.md) for the file index and the newest entries of [`LOG.md`](LOG.md) for what changed last. The plan, decisions and the website analysis are in [`docs/PLAN-FLUTTER-MOBILE.md`](docs/PLAN-FLUTTER-MOBILE.md). A second plan, [`docs/PLAN-MOBILE-UI.md`](docs/PLAN-MOBILE-UI.md), proposes moving the UI away from web-style layout toward mobile-native patterns; M1 to M8 are done (see the status line under each phase for what was left out). Nothing is committed or pushed unless the owner asks.
 
 Rules that apply to all work (carried over from the website):
 
 - **Narrowed 2026-11-16 (owner): the demo is permanent, and signed-in use may use the network and keep one session token.** The demo path (Welcome > "Continue as demo user") must keep working offline in every build, including release: it never touches `lib/core/net/`, sends nothing, stores nothing. Networking, secure storage and the device time zone live in `lib/core/net/` only; `test/privacy_test.dart` enforces that (plus: release manifest = `INTERNET` only, no cleartext, no analytics or crash-reporting packages) and `test/core/net/live_data_test.dart` proves the demo makes zero requests. Any new feature must work in the demo (sample data or a "Preview only" sheet) as well as signed in. The server API is documented in the website repo's `docs/PLAN-D-01.md`.
 - **Play-demo (decision 2026-11-14; the parts below about no backend, no persistence and no permissions now apply to the demo path only):** the app never gets a backend or any online service, never saves anything on the device and requests no permissions. Everything the person does lives in memory and resets on restart. Many actions are now *real inside the session* (see below and `docs/PLAN-MOBILE-UI.md` section 1a).
-- Frontend only: no authentication, API, database, persistence, uploads or analytics. **Real in the session (M2 to M6):** complete, reopen, change status, reschedule, block, edit title and notes, tick subtasks and delete a task (with Undo, 20 steps); Quick add and templates add records (labelled "Session only"); theme, text size, reduce motion, week start and vibration preferences apply at once. **Still a "Preview only" sheet:** editing a project, the reader's Edit button, milestone and requirement writes, New note, sign-in and similar. Everything resets on restart.
+- Frontend only: no authentication, API, database, persistence, uploads or analytics. **Real in the session (M2 to M6):** complete, reopen, change status, reschedule, block, edit title and notes, tick subtasks and delete a task (with Undo, 20 steps); Quick add and templates add records (labelled "Session only"); theme, text size, reduce motion, week start and vibration preferences apply at once. **Still a "Preview only" sheet:** editing a project, milestone and requirement writes, sign-in and similar. Everything resets on restart.
 - The individual workspace never shows team concepts (people, assignees, roles, access). A team workspace would be a separate, future workspace type.
 - Look: Fredoka, warm paper canvas, flat colour (no gradients), ink outlines for selected elements, pastel accents, Lucide icons, text of at least 12 sp, targets of at least 48 dp, status always icon plus text. Motion is restrained and is skipped when the device disables animations.
 - The demo date is fixed at **12 Nov 2026** so overdue and relative dates match the sample data.
 - Keep `LOG.md`, `CODEMAP.md` and `README.md` current with every change.
 - After code changes run `flutter analyze` and `flutter test`. Regenerate goldens only for an intentional visual change: `flutter test --update-goldens test/goldens`.
+
+## Notes instead of the Library (2026-11-29)
+
+Owner decision (website repo `docs/PLAN-E-01.md`): no file or image uploads anywhere; the Library is a notepad; tasks gained a start date, prerequisites, progress updates and a link; a project has a month view with Next up. Built here and committed on the branch `notes-and-planning`. Older text below that mentions files, the Library or the document reader is history. Rules to keep: the app opens no browser (links copy), a note's text is loaded only when opened while signed in, and a save always sends the revision it started from. Left to do: a bar chart; checks on a phone and with TalkBack.
 
 ## Product and repository
 
@@ -40,7 +44,7 @@ Rules that apply to all work (carried over from the website):
 
 - Bundle Fredoka (SIL OFL) converted from the website's WOFF files; Android only; app id unchanged; Help copy kept close to the web; fixed demo date; phone first, tablet two-pane from 840 dp.
 - Upcoming groups tasks by their real day. The website's grouping labels every future date "Today", which looks like a bug, so it was not copied.
-- On shell routes (`/projects/...`, `/library/doc/...`) use `go`, not `push`, from pages outside the tabs: pushing them from Search, Insights or a sheet crashes with duplicate page keys.
+- On shell routes (`/projects/...`, `/library/doc/...`) use `go`, not `push`, from pages outside the tabs (this now includes `/notes/:noteId`): pushing them from Search, Insights or a sheet crashes with duplicate page keys.
 - Dark theme is **on** (M5): it follows the device by default; Account has System, Light and Dark (`lib/core/settings/preferences.dart`, applied in `lib/app/app.dart`). Widgets must use tokens only; a test bans literal colours outside `tokens.dart` and the logo.
 - `TaskActions` (`lib/shared/widgets/task_actions.dart`) captures the session, haptics, overlay and root navigator when created. A task that changes status moves group and unmounts the tile that started the action, so nothing may use that tile's `context` or `ref` afterwards (this caused two real bugs). The session notifier looks tasks up in the fixtures and its own overlay, never in `workspaceDataProvider` (circular dependency).
 - Inside a `Wrap`, never use `Flexible` (invalid parent data); in a `Row` next to long text, wrap due-date pills in `Flexible`.
@@ -69,4 +73,4 @@ Done and automated: `flutter analyze` clean; **271 tests** pass (+2 live-server 
 - Requirement coverage matrix, compare "unsupported" state, "Not enough data" on Insights and Account view tabs are not built (the website has not built them either).
 - Account preferences are real now (theme, text size, reduce motion, week start, vibration). Density and reminders were removed on purpose (density would shrink touch targets; reminders need notifications, which the play-demo forbids).
 - Goldens were generated on Windows; expect small differences on other operating systems.
-- iOS runner, real authentication, persistence, file storage, backend API, team workspace and notifications are future work (backend plans belong in the website repo's `docs/plan/backend/`).
+- iOS runner, team workspace and notifications are future work (backend plans belong in the website repo's `docs/plan/backend/`).

@@ -23,13 +23,13 @@ void main() {
   Map<String, dynamic> m(String key) => web[key] as Map<String, dynamic>;
   List<String> l(Object? v) => [for (final e in v as List) e as String];
 
-  test('entity counts match the website (6 / 9 / 15 / 9 / 18 / 9)', () {
+  test('entity counts match the website (6 / 9 / 15 / 9 / 8 / 9)', () {
     final c = m('counts');
     expect(d.projects.length, c['projects']);
     expect(d.milestones.length, c['milestones']);
     expect(d.tasks.length, c['tasks']);
     expect(d.requirements.length, c['requirements']);
-    expect(d.files.length, c['files']);
+    expect(d.notes.length, c['notes']);
     expect(d.changes.length, c['changes']);
     expect(fixtures.templates.length, 5);
   });
@@ -80,12 +80,12 @@ void main() {
       final c = d.projectCounts(p.id);
       final wc = m('projectCounts')[p.id] as Map<String, dynamic>;
       expect(
-        (c.tasks, c.milestones, c.requirements, c.files, c.changes),
+        (c.tasks, c.milestones, c.requirements, c.notes, c.changes),
         (
           wc['tasks'],
           wc['milestones'],
           wc['requirements'],
-          wc['files'],
+          wc['notes'],
           wc['changes'],
         ),
         reason: p.id,
@@ -123,13 +123,8 @@ void main() {
       final links = d.requirementLinks(r);
       final w = m('requirementGaps')[r.id] as Map<String, dynamic>;
       final gaps = w['gaps'] as Map<String, dynamic>;
-      expect(
-        (links.gapTask, links.gapFile),
-        (gaps['task'], gaps['file']),
-        reason: r.id,
-      );
+      expect(links.gapTask, gaps['task'], reason: r.id);
       expect(ids(links.tasks, (x) => x.id), l(w['tasks']), reason: r.id);
-      expect(ids(links.files, (x) => x.id), l(w['files']), reason: r.id);
       expect(ids(links.changes, (x) => x.id), l(w['changes']), reason: r.id);
       expect(links.milestone?.id, w['milestone'], reason: r.id);
       final cp = criteriaProgress(r);
@@ -138,21 +133,21 @@ void main() {
     }
   });
 
-  test('overdue records and final-file flag', () {
+  test('overdue records', () {
     expect([
       for (final o in d.overdueRecords()) '${o.type}:${o.id}',
     ], l(web['overdue']));
-    for (final f in d.files) {
-      expect(isFinalFile(f), m('isFinalFile')[f.id], reason: f.id);
-    }
   });
 
   test('record links match the website routes', () {
     final h = m('recordHref');
     expect(d.recordHref('Project', 'project-garden'), h['project']);
     expect(d.recordHref('Task', 't1'), h['task']);
-    expect(d.recordHref('File', 'd-brief'), h['docFile']);
-    expect(d.recordHref('File', 'a-cover'), h['plainFile']);
+    expect(d.recordHref('Note', 'n-brief'), '/notes/n-brief');
+    expect(
+      h['note'],
+      '/notes?note=n-brief',
+    ); // the website opens it in its Notes page
     expect(d.recordHref('Requirement', 'REQ-001'), h['requirement']);
     expect(d.recordHref('Milestone', 'm1'), h['milestone']);
     expect(d.recordHref('Change', 'r1'), h['change']);
