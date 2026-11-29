@@ -2,7 +2,7 @@
 
 > Portable handoff for continuing work on another device or with another agent.
 >
-> **Last updated:** 2026-11-29
+> **Last updated:** 2026-11-30
 
 ## How to resume
 
@@ -22,6 +22,10 @@ Rules that apply to all work (carried over from the website):
 ## Notes instead of the Library (2026-11-29)
 
 Owner decision (website repo `docs/PLAN-E-01.md`): no file or image uploads anywhere; the Library is a notepad; tasks gained a start date, prerequisites, progress updates and a link; a project has a month view with Next up. Built here and committed on the branch `notes-and-planning`. Older text below that mentions files, the Library or the document reader is history. Rules to keep: the app opens no browser (links copy), a note's text is loaded only when opened while signed in, and a save always sends the revision it started from. Left to do: a bar chart; checks on a phone and with TalkBack.
+
+## Live server (2026-11-30)
+
+The website and API are deployed. Release builds use `https://tsumugi-webapp.vercel.app/api/v1` (never change this to the Render address: an installed app cannot be redirected). Phases 1 and 2 of the website repo's `docs/PLAN-D-02.md` are built here. Rules to keep: only the server's `401` signs a person out; a change is never sent twice by itself; anything that loads account data must be dropped if the person has since left (see the `_attempt` and `_left` counters). Left: check on a phone with a real account, the owner's release keystore, and nicer wording and visuals for the waiting states.
 
 ## Product and repository
 
@@ -53,7 +57,7 @@ Owner decision (website repo `docs/PLAN-E-01.md`): no file or image uploads anyw
 
 ## Verification status (2026-11-14)
 
-Done and automated: `flutter analyze` clean; **271 tests** pass (+2 live-server tests that run only with a server address) (parity with the website's own results, store, every screen's behaviour, the guide's everyday workflows, layout sweep at 360 x 640 dp at 1x and 1.5x text, tablet portrait and landscape, accessibility guidelines on 24 routes in light and 25 routes in dark at 100% and 160% text, preview states, 20 golden screenshots including 4 dark and 3 at 200% text, privacy and design-rule checks, and the new `m1` to `m6` test files). The release APK (55.9 MB, three ABIs) was rebuilt after M7 and installed on a real phone; its manifest has no `INTERNET` permission.
+Done and automated: `flutter analyze` clean; **284 tests** pass (+4 checks that run only with a server address) (parity with the website's own results, store, every screen's behaviour, the guide's everyday workflows, layout sweep at 360 x 640 dp at 1x and 1.5x text, tablet portrait and landscape, accessibility guidelines on 24 routes in light and 25 routes in dark at 100% and 160% text, preview states, 20 golden screenshots including 4 dark and 3 at 200% text, privacy and design-rule checks, and the new `m1` to `m6` test files). The release APK (55.9 MB, three ABIs) was rebuilt after M7 and installed on a real phone; its manifest has no `INTERNET` permission.
 
 **Not done (needs a person):** a TalkBack walkthrough, usability sessions, reduced motion on the device, and a side-by-side visual check against the live website (project card tints for yellow and green are my reading of the palette). See the checklist in the plan, section 10.
 

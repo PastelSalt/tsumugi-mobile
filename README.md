@@ -6,7 +6,7 @@ This began as a **frontend-only demo**, a mobile port of the website demo (now `
 
 ## Status
 
-**The original eight phases and the mobile-native UI plan (M1 to M8) are done. It has been run on a real phone (Galaxy A05s, Android 15); what remains is listed in `CONTEXT.md`.** Every screen exists with a phone layout, a tablet layout, a light and a dark theme, and reduced-motion support, and runs on the sample data: Welcome and demo sign-in, Home, Tasks, Quick add, Projects and project pages, Notes with its editor, Insights, Account (settings), Help, Search and the draft legal pages. Many actions are real inside the session (complete, reschedule, edit, delete with Undo) and reset on restart. 271 automated tests pass (2 more run only against a live server), including accessibility guidelines in both themes, 20 golden screenshots, a layout sweep of every screen and a 500-task list test. Long-press the launcher icon for Add task, Today and Search.
+**The original eight phases and the mobile-native UI plan (M1 to M8) are done. It has been run on a real phone (Galaxy A05s, Android 15); what remains is listed in `CONTEXT.md`.** Every screen exists with a phone layout, a tablet layout, a light and a dark theme, and reduced-motion support, and runs on the sample data: Welcome and demo sign-in, Home, Tasks, Quick add, Projects and project pages, Notes with its editor, Insights, Account (settings), Help, Search and the draft legal pages. Many actions are real inside the session (complete, reschedule, edit, delete with Undo) and reset on restart. 284 automated tests pass (4 more run only against a server), including accessibility guidelines in both themes, 20 golden screenshots, a layout sweep of every screen and a 500-task list test. Long-press the launcher icon for Add task, Today and Search.
 
 ## Signed-in mode (2026-11-16)
 
@@ -15,6 +15,21 @@ Owner decision: the demo stays offline and permanent; **signed-in use may use th
 What works against the server: sign-in and sign-up, resuming a saved session at launch, loading the whole workspace (one snapshot), the account's time zone and "today", tasks (complete, reopen, status, start and due dates, block, priority, edit, subtasks, prerequisites, progress updates, link, delete, Quick add) with the existing 20-step Undo (also undone on the server), notes (write, autosave, conflict choice, move, pin, tags, delete), New project from a template, sign-out, and plain-words messages for failed saves. Requirements show their server key (`REQ-001`).
 
 Still preview-only when signed in (next steps): editing a project, milestone and requirement writes, History "reviewed", account preferences syncing to the server, password change, pull-to-refresh, an offline outbox.
+
+### Which server
+
+Release builds use the live server, `https://tsumugi-webapp.vercel.app/api/v1`; debug builds use a server on this computer. `--dart-define=API_BASE=…` overrides both.
+
+The free server sleeps when unused and takes about a minute to wake, so the app waits up to 100 seconds, says the server is waking, keeps a saved sign-in when the server cannot be reached (Welcome offers **Try again** and **Sign out**), retries a read once, and never repeats a change by itself. See the website repo's `docs/PLAN-D-02.md`.
+
+```bash
+flutter build apk --release                              # talks to the live server
+flutter test test/integration/live_smoke_test.dart --dart-define=TSUMUGI_SMOKE=https://tsumugi-webapp.vercel.app/api/v1   # read-only check, creates nothing
+```
+
+### Signing a release with your own key
+
+Without a key, a release build is signed with this computer's debug key: fine for your own phone, not for sharing. To use your own, create a keystore (`keytool -genkeypair -v -keystore tsumugi-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias tsumugi`), then write `android/key.properties` with `storeFile` (the full path of the keystore), `storePassword`, `keyAlias`, and `keyPassword`. Both files are git-ignored. **Back them up:** without them an installed app cannot be updated. Raise `version` in `pubspec.yaml` for every build you share.
 
 Run it against a local server:
 
@@ -61,7 +76,7 @@ dart run flutter_launcher_icons
 
 ```bash
 flutter analyze
-flutter test                         # 271 tests (+2 live-server tests, skipped by default)
+flutter test                         # 284 tests (+4 live-server checks, skipped by default)
 flutter test --update-goldens test/goldens   # only after an intentional visual change
 flutter build apk --release          # was 55.9 MB (three ABIs) before signed-in mode; INTERNET permission only. Rebuild to re-measure
 flutter run -d <device-id> --release # on a phone; adb is in the Android SDK platform-tools

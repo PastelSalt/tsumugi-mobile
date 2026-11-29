@@ -110,12 +110,12 @@ Maintained index of the current code. Update it when files, responsibilities, ro
 
 | Path | Responsibility |
 | --- | --- |
-| `lib/core/net/api_client.dart` | The only networking code. Dio client, `ApiError`, `ApiResponse`, `apiBase`; keeps the session cookie value |
+| `lib/core/net/api_client.dart` | The only networking code. Dio client, `ApiError`, `ApiResponse`, `apiBase` (live in release, local in debug); keeps the session cookie value; long waits, one retry for reads, `serverSlowProvider` |
 | `lib/core/net/session_cookie_store.dart` | Where that one value lives: Android Keystore (secure storage) or memory |
-| `lib/core/net/auth_state.dart` | `authProvider` (unknown / signedOut / signedIn / demo), `AccountUser`, device time zone provider |
+| `lib/core/net/auth_state.dart` | `authProvider` (unknown / connecting / unreachable / signedOut / signedIn / demo), `AccountUser`, device time zone provider |
 | `lib/core/net/live_store.dart` | `liveProvider` (server workspace + today), `LiveGateway` (task, project and note writes), `liveErrorProvider` |
 | `lib/features/auth/live_auth_screens.dart` | Real sign-in and sign-up screens (`/sign-in`, `/sign-up`) |
-| `test/support/fake_api.dart`, `test/core/net/`, `test/features/live_auth_test.dart`, `test/integration/` | In-memory server, client/auth/live-data/write tests, sign-in widget tests, real-server test |
+| `test/support/fake_api.dart`, `test/core/net/`, `test/features/live_auth_test.dart`, `test/integration/` | In-memory server, client/auth/live-data/write tests, sign-in widget tests, real-server test, `test/features/connection_test.dart` (slow and absent server), `test/integration/live_smoke_test.dart` (read-only check of a deployed server) |
 
 ## Runtime flow
 

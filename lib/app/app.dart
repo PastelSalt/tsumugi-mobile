@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/net/api_client.dart';
 import '../core/net/auth_state.dart';
 import '../core/net/live_store.dart';
 import '../core/settings/preferences.dart';
@@ -36,6 +37,8 @@ class _TsumugiAppState extends ConsumerState<TsumugiApp> {
   @override
   Widget build(BuildContext context) {
     final prefs = ref.watch(preferencesProvider);
+    final waking =
+        ref.watch(serverSlowProvider) && !ref.watch(authProvider).isDemo;
     // A save that failed (offline, rejected): say so, in plain words.
     ref.listen(liveErrorProvider, (_, message) {
       if (message == null) return;
@@ -71,7 +74,12 @@ class _TsumugiAppState extends ConsumerState<TsumugiApp> {
           ),
           child: AnnotatedRegion<SystemUiOverlayStyle>(
             value: systemOverlayStyle(context.tokens),
-            child: child ?? const SizedBox.shrink(),
+            child: Stack(
+              children: [
+                child ?? const SizedBox.shrink(),
+                if (waking) const _WakingNotice(),
+              ],
+            ),
           ),
         );
       },
@@ -106,4 +114,38 @@ class _Scaled extends TextScaler {
 
   @override
   int get hashCode => Object.hash(base, factor);
+}
+
+/// Shown while an answer is slow to come, usually because the free server is waking up. It never blocks a tap.
+class _WakingNotice extends StatelessWidget {
+  const _WakingNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Positioned(
+      left: AppTokens.pageGutter,
+      right: AppTokens.pageGutter,
+      bottom: MediaQuery.of(context).padding.bottom + 96,
+      child: IgnorePointer(
+        child: Semantics(
+          liveRegion: true,
+          child: Material(
+            color: t.paper,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+              side: BorderSide(color: t.pink),
+            ),
+            child: const Padding(
+              padding: EdgeInsets.all(AppTokens.space3),
+              child: Text(
+                'Waking the server… this can take a minute.',
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

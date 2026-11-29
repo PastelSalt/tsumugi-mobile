@@ -92,6 +92,7 @@ class WelcomeScreen extends ConsumerWidget {
     ref.listen(authProvider, (_, next) {
       if (next.isSignedIn) context.go('/home');
     });
+    final auth = ref.watch(authProvider);
     final t = context.tokens;
     final text = Theme.of(context).textTheme;
     return Scaffold(
@@ -137,6 +138,9 @@ class WelcomeScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: AppTokens.space4),
+            if (auth.status == AuthStatus.connecting ||
+                auth.status == AuthStatus.unreachable)
+              _SavedSession(auth: auth),
             FilledButton(
               onPressed: () {
                 // The demo: bundled sample data, no network, nothing stored. A permanent feature.
@@ -367,6 +371,55 @@ class _ThreadPagerState extends State<_ThreadPager> {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// A saved sign-in that is still being checked, or could not be.
+class _SavedSession extends ConsumerWidget {
+  const _SavedSession({required this.auth});
+
+  final AuthState auth;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.tokens;
+    final waiting = auth.status == AuthStatus.connecting;
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppTokens.space3),
+      padding: const EdgeInsets.all(AppTokens.space3),
+      decoration: BoxDecoration(
+        color: t.paper,
+        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+        border: Border.all(color: t.pink),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              waiting
+                  ? 'Signing you back in…'
+                  : auth.problem ?? 'Can’t reach Tsumugi right now.',
+            ),
+          ),
+          if (!waiting)
+            Wrap(
+              spacing: AppTokens.space2,
+              children: [
+                TextButton(
+                  onPressed: () => ref.read(authProvider.notifier).reconnect(),
+                  child: const Text('Try again'),
+                ),
+                TextButton(
+                  onPressed: () => ref.read(authProvider.notifier).logout(),
+                  child: const Text('Sign out'),
+                ),
+              ],
+            ),
+        ],
+      ),
     );
   }
 }

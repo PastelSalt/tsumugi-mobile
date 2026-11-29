@@ -30,7 +30,7 @@ import 'auth_widgets.dart';
   ),
   'network' => (
     title: 'Can’t reach Tsumugi',
-    message: 'Check your connection, and that the server is running.',
+    message: 'Check your connection and try again. The first sign-in after a quiet spell can take a minute.',
   ),
   _ => (title: 'That didn’t work', message: e.message),
 };

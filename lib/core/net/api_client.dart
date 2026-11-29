@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'session_cookie_store.dart';
@@ -7,11 +10,33 @@ import 'session_cookie_store.dart';
 // code: it runs on bundled sample data. The server sends a session cookie; this client keeps just that one cookie
 // value in secure storage and sends it back, so there is no cookie-jar package and nothing else is stored.
 
-/// Where the API lives. The Android emulator reaches the computer running the backend at 10.0.2.2.
-/// Override at build time: `--dart-define=API_BASE=https://api.example.com/api/v1`.
-const apiBase = String.fromEnvironment(
-  'API_BASE',
-  defaultValue: 'http://10.0.2.2:3001/api/v1',
+/// The live server, reached through the website's address: an installed app cannot change this, and the website can
+/// be pointed at a moved server without a new build (website repo docs/PLAN-D-02.md).
+const liveApiBase = 'https://tsumugi-webapp.vercel.app/api/v1';
+
+/// A server on the development computer, as the Android emulator reaches it.
+const localApiBase = 'http://10.0.2.2:3001/api/v1';
+
+const _override = String.fromEnvironment('API_BASE');
+
+/// Release builds use the live server and debug builds the local one. `--dart-define=API_BASE=…` overrides both.
+const apiBase = _override != ''
+    ? _override
+    : (kDebugMode ? localApiBase : liveApiBase);
+
+/// Answers a sleeping server's host gives before the server is up.
+const _notUpYet = {502, 503, 504};
+
+const _cannotReach =
+    'Can’t reach Tsumugi right now. Check your connection and try again.';
+const _notConfirmed =
+    'Couldn’t confirm that change. Check whether it was saved before trying again.';
+
+/// The server answered with something this build cannot read, most likely because the app is out of date.
+const unreadableAnswer = ApiError(
+  0,
+  'unreadable',
+  'This version of the app can’t read the server’s answer. Update Tsumugi.',
 );
 
 const _cookieName = 'tsumugi_sid';
@@ -60,21 +85,27 @@ class ApiError implements Exception {
 }
 
 class ApiClient {
-  ApiClient({Dio? dio, SessionCookieStore? cookies, String? baseUrl})
-    : _cookies = cookies ?? InMemoryCookieStore(),
-      _dio =
-          dio ??
-          Dio(
-            BaseOptions(
-              baseUrl: baseUrl ?? apiBase,
-              connectTimeout: const Duration(seconds: 10),
-              receiveTimeout: const Duration(seconds: 30),
-              sendTimeout: const Duration(seconds: 60),
-              // Every status comes back as a response; errors are turned into ApiError below.
-              validateStatus: (_) => true,
-              headers: {'Accept': 'application/json'},
-            ),
-          ) {
+  ApiClient({
+    Dio? dio,
+    SessionCookieStore? cookies,
+    String? baseUrl,
+    this.slowAfter = const Duration(seconds: 5),
+    this.retryDelay = const Duration(seconds: 1),
+  }) : _cookies = cookies ?? InMemoryCookieStore(),
+       _dio =
+           dio ??
+           Dio(
+             BaseOptions(
+               baseUrl: baseUrl ?? apiBase,
+               connectTimeout: const Duration(seconds: 15),
+               // A free server that is asleep takes about a minute to wake; the website's host waits up to two.
+               receiveTimeout: const Duration(seconds: 100),
+               sendTimeout: const Duration(seconds: 60),
+               // Every status comes back as a response; errors are turned into ApiError below.
+               validateStatus: (_) => true,
+               headers: {'Accept': 'application/json'},
+             ),
+           ) {
     _dio.options.validateStatus = (_) => true;
     if (baseUrl != null) _dio.options.baseUrl = baseUrl;
   }
@@ -86,6 +117,12 @@ class ApiClient {
 
   /// Called when any request returns 401: the session ended somewhere else.
   void Function()? onUnauthenticated;
+
+  /// Called with true when an answer has been awaited for [slowAfter], and false once nothing is slow any more.
+  void Function(bool slow)? onSlowChanged;
+  final Duration slowAfter;
+  final Duration retryDelay;
+  int _slow = 0;
 
   Future<void> _ensureCookie() async {
     if (_loaded) return;
@@ -113,56 +150,36 @@ class ApiClient {
       _send('PATCH', path, body: body);
   Future<ApiResponse> delete(String path) => _send('DELETE', path);
 
-  /// Multipart upload (files). `fields` are plain form fields; `file` is the bytes.
-  Future<ApiResponse> upload(
-    String path, {
-    required Map<String, String> fields,
-    required List<int> bytes,
-    required String filename,
-    void Function(int sent, int total)? onProgress,
-  }) => _send(
-    'POST',
-    path,
-    body: FormData.fromMap({
-      ...fields,
-      'file': MultipartFile.fromBytes(bytes, filename: filename),
-    }),
-    onSendProgress: onProgress,
-  );
-
   Future<ApiResponse> _send(
     String method,
     String path, {
     Map<String, Object?>? query,
     Object? body,
-    void Function(int, int)? onSendProgress,
   }) async {
     await _ensureCookie();
+    var counted = false;
+    final timer = Timer(slowAfter, () {
+      counted = true;
+      if (++_slow == 1) onSlowChanged?.call(true);
+    });
     final Response<dynamic> response;
     try {
-      response = await _dio.request<dynamic>(
-        path,
-        data: body,
-        queryParameters: query,
-        onSendProgress: onSendProgress,
-        options: Options(
-          method: method,
-          headers: {if (_cookie != null) 'cookie': '$_cookieName=$_cookie'},
-          contentType: body is FormData ? null : Headers.jsonContentType,
-        ),
-      );
-    } on DioException catch (e) {
-      throw ApiError(
-        0,
-        'network',
-        'Can’t reach Tsumugi right now. Check your connection and try again.',
-        details: e.type.name,
-      );
+      response = await _request(method, path, query: query, body: body);
+    } finally {
+      timer.cancel();
+      if (counted && --_slow == 0) onSlowChanged?.call(false);
     }
     await _rememberCookie(response.headers.map['set-cookie']);
     final status = response.statusCode ?? 0;
     if (status == 204) return const ApiResponse(null, null);
     final json = response.data;
+    if (_notUpYet.contains(status)) {
+      throw ApiError(
+        status,
+        'network',
+        method == 'GET' ? _cannotReach : _notConfirmed,
+      );
+    }
     if (status >= 200 && status < 300) {
       return json is Map<String, dynamic>
           ? ApiResponse(json['data'], json['meta'])
@@ -171,6 +188,45 @@ class ApiClient {
     final error = _errorFrom(status, json);
     if (error.isUnauthenticated) onUnauthenticated?.call();
     throw error;
+  }
+
+  /// Sends one request. Only reads are tried a second time: repeating a change could make it happen twice.
+  Future<Response<dynamic>> _request(
+    String method,
+    String path, {
+    Map<String, Object?>? query,
+    Object? body,
+  }) async {
+    for (var attempt = 1; ; attempt++) {
+      final again = method == 'GET' && attempt == 1;
+      try {
+        final response = await _dio.request<dynamic>(
+          path,
+          data: body,
+          queryParameters: query,
+          options: Options(
+            method: method,
+            headers: {if (_cookie != null) 'cookie': '$_cookieName=$_cookie'},
+            contentType: Headers.jsonContentType,
+          ),
+        );
+        if (!again || !_notUpYet.contains(response.statusCode)) return response;
+      } on DioException catch (e) {
+        // A wait that already ran out is not repeated: it would double a long wait.
+        final quick =
+            e.type == DioExceptionType.connectionError ||
+            e.type == DioExceptionType.connectionTimeout;
+        if (!again || !quick) {
+          throw ApiError(
+            0,
+            'network',
+            method == 'GET' ? _cannotReach : _notConfirmed,
+            details: e.type.name,
+          );
+        }
+      }
+      if (retryDelay > Duration.zero) await Future<void>.delayed(retryDelay);
+    }
   }
 
   /// Picks the session cookie out of `Set-Cookie` headers and stores it; an empty or expired one signs out.
@@ -230,6 +286,18 @@ class ApiResponse {
     for (final e in (data! as List)) e as Map<String, dynamic>,
   ];
 }
+
+/// Whether the app has been waiting a while for the server, which usually means it is waking up.
+class ServerSlowNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set(bool slow) => state = slow;
+}
+
+final serverSlowProvider = NotifierProvider<ServerSlowNotifier, bool>(
+  ServerSlowNotifier.new,
+);
 
 /// The one client, shared by the whole app. Tests override it with a fake adapter.
 final apiClientProvider = Provider<ApiClient>(

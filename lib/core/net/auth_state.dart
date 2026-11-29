@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 
@@ -6,11 +8,13 @@ import 'api_client.dart';
 import 'live_store.dart';
 
 /// Who is using the app.
-/// - [unknown]: just launched, checking whether a saved session still works.
+/// - [unknown]: just launched, looking for a saved session.
+/// - [connecting]: a session is saved and the server is being asked about it (it may be waking up).
+/// - [unreachable]: a session is saved but the server could not be asked. The session is kept.
 /// - [signedOut]: no account session. Welcome and the sign-in screens show.
 /// - [signedIn]: a real account; data comes from the server.
 /// - [demo]: the sample workspace. **Makes no network calls, stores nothing.** A permanent feature.
-enum AuthStatus { unknown, signedOut, signedIn, demo }
+enum AuthStatus { unknown, connecting, unreachable, signedOut, signedIn, demo }
 
 class AccountUser {
   const AccountUser({
@@ -36,9 +40,12 @@ class AccountUser {
 }
 
 class AuthState {
-  const AuthState(this.status, {this.user});
+  const AuthState(this.status, {this.user, this.problem});
   final AuthStatus status;
   final AccountUser? user;
+
+  /// Why the server could not be asked, in words for people ([AuthStatus.unreachable]).
+  final String? problem;
 
   bool get isSignedIn => status == AuthStatus.signedIn;
   bool get isDemo => status == AuthStatus.demo;
@@ -58,11 +65,21 @@ final deviceZoneProvider = Provider<Future<String?> Function()>(
   },
 );
 
+/// How long signing out waits for the server before signing out on this device anyway.
+const _signOutWait = Duration(seconds: 8);
+
 class AuthNotifier extends Notifier<AuthState> {
+  /// Rises with each new choice (sign in, sign out, demo), which cancels a launch check still waiting.
+  int _attempt = 0;
+
   @override
   AuthState build() {
+    final api = ref.read(apiClientProvider);
     // A 401 from any call means the session ended somewhere else (another device, password change).
-    ref.read(apiClientProvider).onUnauthenticated = _sessionEnded;
+    api.onUnauthenticated = _sessionEnded;
+    api.onSlowChanged = (slow) {
+      if (ref.mounted) ref.read(serverSlowProvider.notifier).set(slow);
+    };
     return const AuthState(AuthStatus.unknown);
   }
 
@@ -80,28 +97,66 @@ class AuthNotifier extends Notifier<AuthState> {
   }
 
   /// At launch: if a session was saved, ask the server whether it is still good and load the workspace.
-  /// Offline or failing, the person lands on Welcome (the demo still works).
   Future<void> bootstrap() async {
-    if (!await _api.hasSession()) {
+    final saved = await _api.hasSession();
+    if (state.status != AuthStatus.unknown) return; // the person already chose
+    if (!saved) {
       state = const AuthState(AuthStatus.signedOut);
       return;
     }
+    await reconnect();
+  }
+
+  /// Asks the server about the saved session. Only the server saying it has ended signs the person out; a server
+  /// that cannot be reached or read leaves the session in place, to try again.
+  Future<void> reconnect() async {
+    final attempt = ++_attempt;
+    state = const AuthState(AuthStatus.connecting);
     try {
-      final user = AccountUser.fromJson((await _api.get('/auth/session')).map);
-      await _enter(user);
-    } on ApiError {
+      final user = _readUser(await _api.get('/auth/session'));
+      if (attempt != _attempt) return;
+      await _enter(user, attempt);
+    } on ApiError catch (e) {
+      if (attempt != _attempt) return;
+      if (e.isUnauthenticated) {
+        await _api.clearSession();
+        if (attempt == _attempt) {
+          state = const AuthState(AuthStatus.signedOut);
+        }
+      } else {
+        state = AuthState(AuthStatus.unreachable, problem: e.message);
+      }
+    }
+  }
+
+  /// Starts a new choice: drops a launch check still waiting and anything it might load.
+  int _supersede() {
+    _leaveWorkspace();
+    if (state.status == AuthStatus.connecting ||
+        state.status == AuthStatus.unreachable) {
       state = const AuthState(AuthStatus.signedOut);
+    }
+    return ++_attempt;
+  }
+
+  AccountUser _readUser(ApiResponse response) {
+    try {
+      return AccountUser.fromJson(response.map);
+    } catch (_) {
+      throw unreadableAnswer;
     }
   }
 
   Future<void> login(String email, String password) async {
-    final user = AccountUser.fromJson(
-      (await _api.post(
+    final attempt = _supersede();
+    final user = _readUser(
+      await _api.post(
         '/auth/login',
         body: {'email': email, 'password': password},
-      )).map,
+      ),
     );
-    await _enter(user);
+    if (attempt != _attempt) return;
+    await _enter(user, attempt);
   }
 
   Future<void> register({
@@ -109,9 +164,10 @@ class AuthNotifier extends Notifier<AuthState> {
     required String password,
     required String displayName,
   }) async {
+    final attempt = _supersede();
     final zone = await _deviceZone();
-    final user = AccountUser.fromJson(
-      (await _api.post(
+    final user = _readUser(
+      await _api.post(
         '/auth/register',
         body: {
           'email': email,
@@ -120,12 +176,13 @@ class AuthNotifier extends Notifier<AuthState> {
           'acceptTerms': true,
           'timeZone': ?zone,
         },
-      )).map,
+      ),
     );
-    await _enter(user);
+    if (attempt != _attempt) return;
+    await _enter(user, attempt);
   }
 
-  Future<void> _enter(AccountUser user) async {
+  Future<void> _enter(AccountUser user, int attempt) async {
     // "Today" and "overdue" depend on the account's time zone; a brand-new account has the UTC placeholder.
     var account = user;
     final zone = await _deviceZone();
@@ -133,27 +190,34 @@ class AuthNotifier extends Notifier<AuthState> {
         user.preferences['timeZone'] == 'UTC' &&
         zone != 'UTC') {
       try {
-        account = AccountUser.fromJson(
-          (await _api.patch(
+        account = _readUser(
+          await _api.patch(
             '/me',
             body: {
               'preferences': {'timeZone': zone},
             },
-          )).map,
+          ),
         );
       } on ApiError {
         // Keep going with the server's value.
       }
     }
+    if (attempt != _attempt) return;
     await ref.read(liveProvider.notifier).load();
+    if (attempt != _attempt) return;
+    // Changes made to the sample data while waiting do not belong to the account.
+    ref.read(sessionProvider.notifier).reset();
     state = AuthState(AuthStatus.signedIn, user: account);
   }
 
   Future<void> logout() async {
+    _attempt++;
     try {
-      await _api.post('/auth/logout');
+      await _api.post('/auth/logout').timeout(_signOutWait);
     } on ApiError {
       // Signing out locally is what matters.
+    } on TimeoutException {
+      // The server is slow; do not keep the person waiting.
     }
     await _api.clearSession();
     _leaveWorkspace();
@@ -162,6 +226,7 @@ class AuthNotifier extends Notifier<AuthState> {
 
   /// The sample workspace: bundled data, no network, nothing stored. Never touches the API.
   void enterDemo() {
+    _attempt++;
     _leaveWorkspace();
     state = const AuthState(AuthStatus.demo);
   }

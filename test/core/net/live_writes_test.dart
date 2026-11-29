@@ -94,7 +94,8 @@ void main() {
     server.override = (o) => const Reply(0);
     c.read(sessionProvider.notifier).setTaskStatus(task.id, 'Done');
     await pumpEventQueue();
-    expect(c.read(liveErrorProvider), contains('Can’t reach'));
+    // A change with no answer may still have reached the server, so the message does not claim it failed.
+    expect(c.read(liveErrorProvider), contains('Couldn’t confirm'));
   });
 
   test(

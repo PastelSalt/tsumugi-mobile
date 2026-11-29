@@ -36,6 +36,9 @@ class FakeAdapter implements HttpClientAdapter {
   Handler handler;
   final List<RequestOptions> requests = [];
 
+  /// Delays the answer to a request until the returned future completes (a slow or sleeping server).
+  Future<void> Function(RequestOptions request)? hold;
+
   List<String> get calls => [for (final r in requests) '${r.method} ${r.path}'];
 
   @override
@@ -45,6 +48,7 @@ class FakeAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requests.add(options);
+    await hold?.call(options);
     final reply = handler(options);
     if (reply.status == 0) {
       throw DioException.connectionError(
@@ -71,10 +75,19 @@ class FakeAdapter implements HttpClientAdapter {
 }
 
 /// A client wired to [adapter] with an in-memory cookie store.
-ApiClient fakeClient(FakeAdapter adapter, {SessionCookieStore? cookies}) {
+ApiClient fakeClient(
+  FakeAdapter adapter, {
+  SessionCookieStore? cookies,
+  Duration slowAfter = const Duration(seconds: 5),
+}) {
   final dio = Dio(BaseOptions(baseUrl: 'http://test/api/v1'))
     ..httpClientAdapter = adapter;
-  return ApiClient(dio: dio, cookies: cookies);
+  return ApiClient(
+    dio: dio,
+    cookies: cookies,
+    slowAfter: slowAfter,
+    retryDelay: Duration.zero,
+  );
 }
 
 Map<String, dynamic> sampleJson(String name) =>

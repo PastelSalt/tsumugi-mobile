@@ -98,6 +98,15 @@ void main() {
     expect(store.contains('loadString('), isTrue); // bundled sample data only
   });
 
+  test('the address built into release builds is https', () {
+    final client = File('lib/core/net/api_client.dart').readAsStringSync();
+    final live = RegExp(r"const liveApiBase = '([^']+)'")
+        .firstMatch(client)
+        ?.group(1);
+    expect(live, startsWith('https://'));
+    expect(client.contains('kDebugMode ? localApiBase : liveApiBase'), isTrue);
+  });
+
   test('the demo data code and Welcome never import the API client', () {
     for (final path in [
       'lib/core/data/format.dart',

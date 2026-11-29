@@ -42,6 +42,16 @@ class NoteAutosave {
   Future<bool>? _running;
   NoteText? _conflict;
 
+  /// Texts sent whose answer never came: the server may be holding any one of them.
+  final _unconfirmed = <NoteText>[];
+
+  /// Whether [stored] is what the server would keep for the text [sent] (it tidies titles and line endings).
+  static bool _isStored(NoteText sent, NoteText stored) {
+    final title = sent.title.trim();
+    return stored.title == (title.isEmpty ? 'Untitled note' : title) &&
+        stored.body == sent.body.replaceAll(RegExp(r'\r\n?'), '\n');
+  }
+
   bool get dirty => _title != _saved.title || _body != _saved.body;
   NoteText? get conflict => _conflict;
 
@@ -72,11 +82,19 @@ class NoteAutosave {
       try {
         final revision = await save(title, body, _saved.revision);
         _saved = NoteText(title, body, revision);
+        _unconfirmed.clear();
       } on NoteConflict catch (e) {
+        // Not someone else's change: an earlier save of ours arrived although its answer was lost.
+        if (_unconfirmed.any((sent) => _isStored(sent, e.current))) {
+          _saved = e.current;
+          _unconfirmed.clear();
+          continue;
+        }
         _conflict = e.current;
         report?.call(SaveState.conflict, e);
         return false;
       } catch (e) {
+        _unconfirmed.add(NoteText(title, body));
         report?.call(SaveState.failed, e);
         return false;
       }

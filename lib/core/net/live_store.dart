@@ -19,16 +19,27 @@ class LiveNotifier extends Notifier<LiveState?> {
   @override
   LiveState? build() => null;
 
+  /// Rises each time the workspace is left, so an answer that arrives afterwards is dropped.
+  int _left = 0;
+
   /// Loads the whole workspace in one request (plus the project templates) and makes it the app's data.
   Future<void> load() async {
+    final before = _left;
     final api = ref.read(apiClientProvider);
     final results = await Future.wait([
       api.get('/workspace/snapshot'),
       api.get('/templates'),
     ]);
-    final snapshot = results[0].map;
-    final fixtures = Fixtures.fromApi(snapshot, results[1].list);
-    final today = snapshot['today'] as String;
+    if (before != _left) return;
+    final Fixtures fixtures;
+    final String today;
+    try {
+      final snapshot = results[0].map;
+      fixtures = Fixtures.fromApi(snapshot, results[1].list);
+      today = snapshot['today'] as String;
+    } catch (_) {
+      throw unreadableAnswer;
+    }
     setClock(today);
     state = LiveState(fixtures: fixtures, today: today);
   }
@@ -67,6 +78,7 @@ class LiveNotifier extends Notifier<LiveState?> {
 
   /// Back to the demo's fixed clock and bundled data (sign-out, or entering the demo).
   void clear() {
+    _left++;
     resetClock();
     state = null;
   }
