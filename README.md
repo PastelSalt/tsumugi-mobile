@@ -1,95 +1,160 @@
-# Tsumugi Mobile
+<div align="center">
 
-Flutter mobile app for **Tsumugi** ("Weaving ideas into finished work"), a creative and technical production-management platform by Moeko Works.
+<img src="docs/images/banner.png" alt="Tsumugi Mobile: weaving ideas into finished work, from your pocket" width="100%">
 
-This began as a **frontend-only demo**, a mobile port of the website demo (now `../tsumugi-webapp/client`). The demo is **permanent**: it stays in every build and sends and stores nothing. Since 2026-11-16 the app can also **sign in to the Tsumugi server** and use real data (section "Signed-in mode" below). Actions work inside the session and reset on restart; the few that cannot (for example editing a project) open a "Preview only" sheet. The full plan, scope and phases are in [docs/PLAN-FLUTTER-MOBILE.md](docs/PLAN-FLUTTER-MOBILE.md). The follow-up plan for a more mobile-native UI (collapsing bars, gestures, real in-session actions, dark mode) is [docs/PLAN-MOBILE-UI.md](docs/PLAN-MOBILE-UI.md); M1 to M8 are done (foundations, task tile and undo, Quick add pickers, Home and Search, dark mode and settings, project page and reader, launcher shortcuts and splash, device validation). Each phase's gaps are listed in the plan. The motion pass (M9, UX plan 9.1) is mostly built; its remaining items and what was not verified by eye are listed there. The UX side (users, journeys, research and test plan, prioritised backlog) is in [docs/PLAN-UX.md](docs/PLAN-UX.md). A reference sheet for aligning the website with the mobile app (tokens, CSS, component specs, screenshots) is [docs/REFERENCE-WEB-ALIGNMENT.md](docs/REFERENCE-WEB-ALIGNMENT.md).
+# Tsumugi Mobile · つむぎ
 
-## Status
+**🧵 The phone companion to Tsumugi: tasks, projects and notes, with why each one exists.**<br>
+つむぎ、手のひらで。<br>
+<sub>By Moeko Works</sub>
 
-**The original eight phases and the mobile-native UI plan (M1 to M8) are done. It has been run on a real phone (Galaxy A05s, Android 15); what remains is listed in `CONTEXT.md`.** Every screen exists with a phone layout, a tablet layout, a light and a dark theme, and reduced-motion support, and runs on the sample data: Welcome and demo sign-in, Home, Tasks, Quick add, Projects and project pages, Notes with its editor, Insights, Account (settings), Help, Search and the draft legal pages. Many actions are real inside the session (complete, reschedule, edit, delete with Undo) and reset on restart. 284 automated tests pass (4 more run only against a server), including accessibility guidelines in both themes, 20 golden screenshots, a layout sweep of every screen and a 500-task list test. Long-press the launcher icon for Add task, Today and Search.
+[![Web app](https://img.shields.io/badge/web%20app-tsumugi--webapp.vercel.app-c73579?style=for-the-badge&logo=vercel&logoColor=white)](https://tsumugi-webapp.vercel.app)
+![Status: early](https://img.shields.io/badge/status-early%20development-8ed1b2?style=for-the-badge)
 
-## Signed-in mode (2026-11-16)
+![Flutter](https://img.shields.io/badge/Flutter-stable-02569B?logo=flutter&logoColor=white)
+![Android](https://img.shields.io/badge/platform-Android-3ddc84?logo=android&logoColor=white)
+![Riverpod](https://img.shields.io/badge/state-Riverpod-7db7ee)
+![Light and dark](https://img.shields.io/badge/themes-light%20%26%20dark-b59ad8)
 
-Owner decision: the demo stays offline and permanent; **signed-in use may use the network** (see `CONTEXT.md`). Welcome has three paths: *Continue as demo user* (bundled sample data, no network), *Log in* (`/sign-in`) and *Create account* (`/sign-up`). The API contract is in the website repo's [`docs/PLAN-D-01.md`](../tsumugi-webapp/docs/PLAN-D-01.md).
+[About](#about) · [Screenshots](#screenshots) · [Features](#features) · [Run it](#run-it) · [Server](#signing-in-and-the-server) · [Brand](#brand-and-design) · [Documents](#documents)
 
-What works against the server: sign-in and sign-up, resuming a saved session at launch, loading the whole workspace (one snapshot), the account's time zone and "today", tasks (complete, reopen, status, start and due dates, block, priority, edit, subtasks, prerequisites, progress updates, link, delete, Quick add) with the existing 20-step Undo (also undone on the server), notes (write, autosave, conflict choice, move, pin, tags, delete), New project from a template, sign-out, and plain-words messages for failed saves. Requirements show their server key (`REQ-001`).
+</div>
 
-Still preview-only when signed in (next steps): editing a project, milestone and requirement writes, History "reviewed", account preferences syncing to the server, password change, pull-to-refresh, an offline outbox.
+---
 
-### Which server
+## About
 
-Release builds use the live server, `https://tsumugi-webapp.vercel.app/api/v1`; debug builds use a server on this computer. `--dart-define=API_BASE=…` overrides both.
+Tsumugi (つむぎ) is spun silk: many threads drawn into one cloth. [The web app](https://github.com/PastelSalt/tsumugi-webapp) links objectives, requirements, milestones, tasks and notes so any piece of work can be traced to the reason it started. This is the same workspace, designed for a phone.
 
-The free server sleeps when unused and takes about a minute to wake, so the app waits up to 100 seconds, says the server is waking, keeps a saved sign-in when the server cannot be reached (Welcome offers **Try again** and **Sign out**), retries a read once, and never repeats a change by itself. See the website repo's `docs/PLAN-D-02.md`.
+There are two ways in:
 
-```bash
-flutter build apk --release                              # talks to the live server
-flutter test test/integration/live_smoke_test.dart --dart-define=TSUMUGI_SMOKE=https://tsumugi-webapp.vercel.app/api/v1   # read-only check, creates nothing
-```
+- **Demo:** bundled sample data, no account, no network. It sends and stores nothing, and stays in every build.
+- **Signed in:** your real workspace from the Tsumugi server.
 
-### Signing a release with your own key
+## Screenshots
 
-Without a key, a release build is signed with this computer's debug key: fine for your own phone, not for sharing. To use your own, create a keystore (`keytool -genkeypair -v -keystore tsumugi-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias tsumugi`), then write `android/key.properties` with `storeFile` (the full path of the keystore), `storePassword`, `keyAlias`, and `keyPassword`. Both files are git-ignored. **Back them up:** without them an installed app cannot be updated. Raise `version` in `pubspec.yaml` for every build you share.
+These are the app's own test renderings, with sample data.
 
-Run it against a local server:
+| Home | Calendar | Note | Insights |
+|---|---|---|---|
+| <img src="test/goldens/home.png" alt="Home: what needs you today"> | <img src="test/goldens/tasks_calendar.png" alt="Tasks on a month calendar"> | <img src="test/goldens/note.png" alt="A note"> | <img src="test/goldens/insights.png" alt="Insights: progress and coverage"> |
 
-```bash
-# website repo: npm run setup; npm run seed (optional); set HOST=0.0.0.0 in Server/.env; npm run dev --prefix Server
-flutter run                                              # emulator reaches the computer at http://10.0.2.2:3001/api/v1
-flutter run --dart-define=API_BASE=http://<computer-ip>:3001/api/v1   # a phone on the same Wi-Fi
-flutter test test/integration --dart-define=TSUMUGI_API=http://127.0.0.1:3001/api/v1   # real-server test (creates and deletes a throwaway account)
-```
+| Dark home | Dark tasks | Dark project | Projects |
+|---|---|---|---|
+| <img src="test/goldens/dark_home.png" alt="Home in the dark theme"> | <img src="test/goldens/dark_tasks.png" alt="Tasks in the dark theme"> | <img src="test/goldens/dark_project.png" alt="A project in the dark theme"> | <img src="test/goldens/projects.png" alt="Project list"> |
 
-Debug builds allow plain http to the local server (`android/app/src/debug/AndroidManifest.xml`); release builds do not and must use https. Release builds ask for the `INTERNET` permission and nothing else.
+## Features
 
-## Notes and planning (2026-11-29)
+- 🏠 **Home** shows what needs you now and what is next.
+- ✅ **Tasks** by today, upcoming or calendar. Swipe right to complete, left to move to tomorrow, with Undo.
+- ➕ **Quick add,** also from a long press on the launcher icon.
+- 🗂️ **Projects** with milestones, requirements and history.
+- 📝 **Notes** that save as you type, with Markdown preview, pins, tags and search.
+- 📊 **Insights** on progress, coverage and what is overdue.
+- 📱 **Phone and tablet layouts,** light and dark themes, reduced-motion support.
+- ♿ **Accessibility guidelines** are checked by automated tests in both themes.
 
-The server stopped accepting uploads, and the app followed (website repo `docs/PLAN-E-01.md`; API in `docs/PLAN-D-01.md` section 23):
+**Still preview-only when signed in:** editing a project, milestone and requirement writes, marking history reviewed, syncing preferences, changing the password, pull to refresh and an offline outbox.
 
-- **Notes** replace the Library: a list with search and filters, an editor that saves as you type, Preview, pin, tags, moving between projects, delete with Undo, and a project's Notes tab.
-- **Tasks** have a start date, "Waiting on" prerequisites, progress updates, and a link. A project's Work tab offers a month view with **Next up** and warns when tasks end after the project's end date.
-- **Not built:** a bar chart; opening links (tapping one copies it, because the app opens no browser); signed-in note search over the full text (titles, first lines, and tags only). The old reader's outline, reading progress, text size, and source line numbers are gone with it.
-- **Not checked:** a phone or emulator, TalkBack, and a release build with these screens.
+## Run it
 
-## Requirements
-
-- Flutter (stable) with the Android toolchain. Android is the only platform runner so far.
-- Node.js is only needed to re-run the one-off tools in `tool/` (font conversion and the fixtures export: `node tool/export_fixtures.mjs`, which needs the website's `node_modules`).
-
-## Commands
+You need Flutter (stable) with the Android toolchain. Android is the only platform for now.
 
 ```bash
 flutter pub get
-flutter run            # needs an Android device or emulator
-flutter analyze
-flutter test
+flutter run
 ```
 
-Regenerate the launcher icons after changing the brand mark:
+The demo needs nothing else: choose **Continue as demo user**.
+
+## Signing in and the server
+
+Release builds use the live server, `https://tsumugi-webapp.vercel.app/api/v1`; debug builds use a server on your computer. `--dart-define=API_BASE=…` overrides both. The API contract is in the web repository's [`docs/PLAN-D-01.md`](https://github.com/PastelSalt/tsumugi-webapp/blob/main/docs/PLAN-D-01.md).
+
+The free server sleeps when unused and takes about a minute to wake, so the app waits up to 100 seconds and says the server is waking. It retries a read once and never repeats a change by itself.
+
+<details>
+<summary><b>Running against a local server</b></summary>
 
 ```bash
+# In the web repository: npm run setup, npm run seed (optional),
+# set HOST=0.0.0.0 in Server/.env, then npm run dev --prefix Server
+flutter run                                              # an emulator reaches the computer at http://10.0.2.2:3001/api/v1
+flutter run --dart-define=API_BASE=http://<computer-ip>:3001/api/v1   # a phone on the same Wi-Fi
+```
+
+Debug builds allow plain http to the local server; release builds require https and ask only for the `INTERNET` permission.
+
+</details>
+
+<details>
+<summary><b>Signing a release with your own key</b></summary>
+
+Without a key, a release build is signed with this computer's debug key: fine for your own phone, not for sharing. To use your own, create a keystore:
+
+```bash
+keytool -genkeypair -v -keystore tsumugi-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias tsumugi
+```
+
+Then write `android/key.properties` with `storeFile` (the full path of the keystore), `storePassword`, `keyAlias` and `keyPassword`. Both files are git-ignored. **Back them up:** without them an installed app cannot be updated. Raise `version` in `pubspec.yaml` for every build you share.
+
+</details>
+
+## Checks
+
+```bash
+flutter analyze
+flutter test                          # server checks are skipped by default
+flutter build apk --release
+```
+
+<details>
+<summary><b>Server tests, goldens and icons</b></summary>
+
+```bash
+# Read-only check against the live server, creates nothing
+flutter test test/integration/live_smoke_test.dart --dart-define=TSUMUGI_SMOKE=https://tsumugi-webapp.vercel.app/api/v1
+# Full test against your own server (creates and deletes a throwaway account)
+flutter test test/integration --dart-define=TSUMUGI_API=http://127.0.0.1:3001/api/v1
+# Only after an intentional visual change
+flutter test --update-goldens test/goldens
+# Regenerate the launcher icons after changing the brand mark
 flutter test tool/render_launcher_icons_test.dart
 dart run flutter_launcher_icons
 ```
 
-## Verification
+Node.js is only needed to re-run the one-off tools in `tool/` (font conversion and the fixtures export).
 
-```bash
-flutter analyze
-flutter test                         # 284 tests (+4 live-server checks, skipped by default)
-flutter test --update-goldens test/goldens   # only after an intentional visual change
-flutter build apk --release          # was 55.9 MB (three ABIs) before signed-in mode; INTERNET permission only. Rebuild to re-measure
-flutter run -d <device-id> --release # on a phone; adb is in the Android SDK platform-tools
-```
+</details>
 
-Not yet done: a TalkBack pass, usability sessions with other people and a side-by-side check against the live website. The checklist is in the plan, section 10.
+**Tested on** a Galaxy A05s with Android 15. Not yet done: a TalkBack pass, usability sessions with other people and a side-by-side check against the live website.
 
 ## Brand and design
 
-- **Logo:** the website's "ts" badge (pink `#C73579`, rotated -8 degrees, corner radii 50% 50% 50% 8 px, white Fredoka 700 "ts") plus the lowercase "tsumugi" wordmark. Drawn by `BrandMark` / `BrandLogo` in `lib/shared/widgets/brand_mark.dart`; a reference SVG is in `assets/brand/tsumugi-mark.svg`. The website's `favicon.svg` is the Vite template logo and is not used.
-- **Font:** Fredoka 400, 500, 600 and 700, bundled in `assets/fonts/` (SIL Open Font License, see `OFL-Fredoka.txt`). Converted from the website's `@fontsource/fredoka` WOFF files with `tool/woff_to_ttf.mjs` because Flutter cannot load WOFF.
-- **Tokens:** colours, spacing, radii and status tones live in `lib/core/theme/tokens.dart`, extracted from the website's `base.css` and `workspace.css`.
+- **Logo:** the website's "ts" badge (pink `#C73579`, rotated -8 degrees) with the lowercase "tsumugi" wordmark, drawn in `lib/shared/widgets/brand_mark.dart`.
+- **Font:** Fredoka, bundled in `assets/fonts/` under the SIL Open Font License (`OFL-Fredoka.txt`).
+- **Tokens:** colours, spacing, radii and status tones live in `lib/core/theme/tokens.dart`, taken from the website's styles.
 
-## Structure
+## Documents
 
-See [CODEMAP.md](CODEMAP.md). Change history is in [LOG.md](LOG.md).
+| File | What is in it |
+|---|---|
+| [CODEMAP.md](CODEMAP.md) | Where things live |
+| [LOG.md](LOG.md) | Change history |
+| [CONTEXT.md](CONTEXT.md) | Rules, decisions and what remains |
+| [docs/PLAN-FLUTTER-MOBILE.md](docs/PLAN-FLUTTER-MOBILE.md) | Scope and phases |
+| [docs/PLAN-MOBILE-UI.md](docs/PLAN-MOBILE-UI.md) | The mobile-native interface plan |
+| [docs/PLAN-UX.md](docs/PLAN-UX.md) | Users, journeys, research and backlog |
+| [docs/REFERENCE-WEB-ALIGNMENT.md](docs/REFERENCE-WEB-ALIGNMENT.md) | Tokens and components shared with the website |
+
+## Licence
+
+No open-source licence yet, so all rights are reserved. The Fredoka font keeps its own licence.
+
+---
+
+<div align="center">
+
+🧵 <sub>Weaving ideas into finished work.</sub>
+
+</div>
